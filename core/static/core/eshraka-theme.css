@@ -110,10 +110,6 @@ html[data-theme="dark"] {
 .eshraka-logo { height: 40px; width: auto; }
 .eshraka-logo.ink { display: var(--logo-ink); }
 .eshraka-logo.gold { display: var(--logo-gold); }
-.eshraka-system-name {
-  font-size: 0.95rem; font-weight: 600; color: var(--gold-deep);
-  border-inline-start: 1px solid var(--border-color); padding-inline-start: 12px;
-}
 
 /* Section captions: black bars with gold text (bright) / gold bars with black text (dark) */
 .module h2, .module caption, .inline-group h2 {
@@ -128,7 +124,6 @@ html[data-theme="dark"] .inline-group h2 { color: #0b0b0b; }
 
 .login #header { justify-content: center; }
 .login #site-name a { flex-direction: column; gap: 8px; }
-.login .eshraka-system-name { border: 0; padding: 0; }
 .login .eshraka-logo { height: 64px; }
 
 .eshraka-lang button { border-color: var(--gold) !important; color: var(--header-link-color) !important; }

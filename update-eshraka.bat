@@ -5,6 +5,14 @@ setlocal
 cd /d "%~dp0"
 set QUIET=%1
 
+rem Use Git for Windows if installed; otherwise the copy of Git inside GitHub Desktop.
+where git >nul 2>&1 && goto gitready
+for /d %%d in ("%LOCALAPPDATA%\GitHubDesktop\app-*") do (
+  if exist "%%d\resources\app\git\cmd\git.exe" set "PATH=%%d\resources\app\git\cmd;%PATH%"
+)
+where git >nul 2>&1 || (echo Git was not found. Install Git for Windows from git-scm.com and try again. & goto fail)
+:gitready
+
 echo [%date% %time%] Checking for updates...
 
 rem Wait for Docker Desktop to be ready (up to 5 minutes, e.g. right after login).
