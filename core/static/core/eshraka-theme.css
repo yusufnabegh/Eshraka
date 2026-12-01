@@ -1,0 +1,134 @@
+/* Eshraka brand theme: bright (white and gold) and dark (black and gold).
+   The admin's own theme button switches between them. */
+
+:root, html[data-theme="light"] {
+  --gold: #c9a227;
+  --gold-deep: #8a6a12;      /* gold dark enough to read on white */
+  --gold-soft: #f6efd9;
+
+  --primary: #1a1a1a;
+  --secondary: #1a1a1a;
+  --accent: var(--gold);
+  --primary-fg: #ffffff;
+
+  --body-fg: #222222;
+  --body-bg: #ffffff;
+  --body-quiet-color: #666666;
+  --body-medium-color: #444444;
+  --body-loud-color: #000000;
+
+  --header-color: #222222;
+  --header-branding-color: #141414;
+  --header-bg: #ffffff;
+  --header-link-color: #141414;
+
+  --breadcrumbs-fg: #5c4a14;
+  --breadcrumbs-link-fg: var(--gold-deep);
+  --breadcrumbs-bg: var(--gold-soft);
+
+  --link-fg: var(--gold-deep);
+  --link-hover-color: #5c4608;
+  --link-selected-fg: #5c4608;
+
+  --hairline-color: #eee7d3;
+  --border-color: #d9cfae;
+
+  --darkened-bg: #fbf8ef;
+  --selected-bg: #f1e7c6;
+  --selected-row: #fbf3da;
+
+  --button-fg: #ffffff;
+  --button-bg: #1a1a1a;
+  --button-hover-bg: var(--gold-deep);
+  --default-button-bg: var(--gold-deep);
+  --default-button-hover-bg: #1a1a1a;
+
+  --object-tools-bg: var(--gold-deep);
+  --object-tools-hover-bg: #1a1a1a;
+
+  --logo-ink: inline;
+  --logo-gold: none;
+}
+
+html[data-theme="dark"] {
+  --gold: #d4af37;
+  --gold-deep: #d4af37;
+  --gold-soft: #1c1913;
+
+  --primary: #d4af37;
+  --secondary: #0b0b0b;
+  --accent: var(--gold);
+  --primary-fg: #0b0b0b;
+
+  --body-fg: #ece7da;
+  --body-bg: #0b0b0b;
+  --body-quiet-color: #b8b0a0;
+  --body-medium-color: #d6cfbf;
+  --body-loud-color: #ffffff;
+
+  --header-color: #ece7da;
+  --header-branding-color: var(--gold);
+  --header-bg: #000000;
+  --header-link-color: var(--gold);
+
+  --breadcrumbs-fg: #b8b0a0;
+  --breadcrumbs-link-fg: var(--gold);
+  --breadcrumbs-bg: #16140f;
+
+  --link-fg: #e2c160;
+  --link-hover-color: #f3d98a;
+  --link-selected-fg: #f3d98a;
+
+  --hairline-color: #262219;
+  --border-color: #3a3324;
+
+  --darkened-bg: #141210;
+  --selected-bg: #2a2416;
+  --selected-row: #2a2416;
+
+  --button-fg: #0b0b0b;
+  --button-bg: var(--gold);
+  --button-hover-bg: #f3d98a;
+  --default-button-bg: var(--gold);
+  --default-button-hover-bg: #f3d98a;
+
+  --close-button-bg: #333333;
+  --close-button-hover-bg: #555555;
+  --object-tools-bg: var(--gold);
+  --object-tools-fg: #0b0b0b;
+  --object-tools-hover-bg: #f3d98a;
+
+  --logo-ink: none;
+  --logo-gold: inline;
+  color-scheme: dark;
+}
+
+/* Header: logo, gold line underneath */
+#header { border-bottom: 3px solid var(--gold); align-items: center; }
+#branding { display: flex; flex-direction: column; gap: 6px; }
+#site-name a { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
+.eshraka-logo { height: 40px; width: auto; }
+.eshraka-logo.ink { display: var(--logo-ink); }
+.eshraka-logo.gold { display: var(--logo-gold); }
+.eshraka-system-name {
+  font-size: 0.95rem; font-weight: 600; color: var(--gold-deep);
+  border-inline-start: 1px solid var(--border-color); padding-inline-start: 12px;
+}
+
+/* Section captions: black bars with gold text (bright) / gold bars with black text (dark) */
+.module h2, .module caption, .inline-group h2 {
+  background: var(--primary); color: var(--gold);
+}
+html[data-theme="dark"] .module h2, html[data-theme="dark"] .module caption,
+html[data-theme="dark"] .inline-group h2 { color: #0b0b0b; }
+.module caption a.section, .module h2 a { color: inherit; }
+
+#user-tools, #user-tools a { color: var(--header-link-color); }
+#user-tools a { border-bottom-color: var(--gold); }
+
+.login #header { justify-content: center; }
+.login #site-name a { flex-direction: column; gap: 8px; }
+.login .eshraka-system-name { border: 0; padding: 0; }
+.login .eshraka-logo { height: 64px; }
+
+.eshraka-lang button { border-color: var(--gold) !important; color: var(--header-link-color) !important; }

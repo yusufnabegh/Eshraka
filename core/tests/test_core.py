@@ -81,6 +81,8 @@ class ScreenTests(TestCase):
         response = self.client.get(reverse("admin:index"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'dir="rtl"')
+        self.assertContains(response, "core/eshraka-logo-ink.png")
+        self.assertContains(response, "core/eshraka-theme.css")
         for name in ("core_companysettings_changelist", "ledger_account_changelist",
                      "ledger_journalentry_add", "posting_accountmapping_changelist", "core_auditlog_changelist"):
             self.assertEqual(self.client.get(reverse(f"admin:{name}")).status_code, 200, name)
