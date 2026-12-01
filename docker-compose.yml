@@ -1,0 +1,67 @@
+# Runs the Eshraka Live system (port 8000) and Test system (port 8001)
+# side by side on one computer, plus a daily backup.
+#   1. copy .env.example to .env and change the passwords and secret keys
+#   2. docker compose up -d --build
+#   3. docker compose exec web-live python manage.py createsuperuser
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 5s
+      retries: 10
+
+  web-live:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ESHRAKA_ENV: live
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/eshraka_live
+      DJANGO_SECRET_KEY: ${LIVE_SECRET_KEY}
+      DJANGO_ALLOWED_HOSTS: ${ALLOWED_HOSTS}
+      DJANGO_CSRF_TRUSTED_ORIGINS: ${LIVE_CSRF_ORIGINS}
+    ports:
+      - "8000:8000"
+
+  web-test:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ESHRAKA_ENV: test
+      DJANGO_DEBUG: "0"
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/eshraka_test
+      DJANGO_SECRET_KEY: ${TEST_SECRET_KEY}
+      DJANGO_ALLOWED_HOSTS: ${ALLOWED_HOSTS}
+      DJANGO_CSRF_TRUSTED_ORIGINS: ${TEST_CSRF_ORIGINS}
+    ports:
+      - "8001:8000"
+
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./backups:/backups
+      - ./docker/backup.sh:/backup.sh:ro
+    entrypoint: ["/bin/sh", "/backup.sh"]
+
+volumes:
+  pgdata:
