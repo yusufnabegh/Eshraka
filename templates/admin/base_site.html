@@ -1,10 +1,23 @@
 {% extends "admin/base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Eshraka ERP') }}{% endblock %}
 
+{% block extrahead %}
+{{ block.super }}
+<link rel="icon" type="image/png" href="{% static 'core/favicon.png' %}">
+<script>
+  /* Bright (white and gold) is the default until the user picks the dark theme. */
+  try {
+    var t = localStorage.getItem("theme");
+    if (!t || t === "auto") { localStorage.setItem("theme", "light"); document.documentElement.dataset.theme = "light"; }
+  } catch (e) {}
+</script>
+{% endblock %}
+
 {% block extrastyle %}
 {{ block.super }}
+<link rel="stylesheet" href="{% static 'core/eshraka-theme.css' %}">
 <style>
   .eshraka-test-banner {
     background: #b45309; color: #fff; text-align: center; padding: 6px 12px;
@@ -22,7 +35,11 @@
 {% if IS_TEST_SYSTEM %}
 <div class="eshraka-test-banner">{% translate "TEST SYSTEM: not real data" %}</div>
 {% endif %}
-<div id="site-name"><a href="{% url 'admin:index' %}">{{ site_header|default:_('Eshraka ERP') }}</a></div>
+<div id="site-name"><a href="{% url 'admin:index' %}">
+  <img class="eshraka-logo ink" src="{% static 'core/eshraka-logo-ink.png' %}" alt="Eshraka Designs">
+  <img class="eshraka-logo gold" src="{% static 'core/eshraka-logo-gold.png' %}" alt="Eshraka Designs">
+  <span class="eshraka-system-name">{{ site_header|default:_('Eshraka ERP') }}</span>
+</a></div>
 {% endblock %}
 
 {% block userlinks %}
