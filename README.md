@@ -69,6 +69,25 @@ starting lists, the chart of accounts and the account mappings (it never overwri
 Changes reach Live only after they pass in Test: update the code, `docker compose up -d --build web-test`,
 check, then `docker compose up -d --build web-live` after a backup.
 
+## Automatic updates on Windows
+
+One-time setup:
+
+1. If you started Eshraka from a downloaded ZIP before, open PowerShell in that old folder and run
+   `docker compose down`, and keep a copy of its `.env` file.
+2. Install **Git for Windows** from git-scm.com (keep all the default choices).
+3. Open PowerShell and run:
+   ```powershell
+   cd $HOME\Documents
+   git clone https://github.com/yusufnabegh/Eshraka.git
+   ```
+4. Copy your `.env` file into the new `Documents\Eshraka` folder, then double-click `update-eshraka.bat` there once.
+5. Double-click `turn-on-automatic-updates.bat`.
+
+From then on Windows checks GitHub every hour while you are logged in. When there is a new version it first
+backs up the Live database into `backups\`, then installs the new version and restarts. Each check is written to
+`update.log`. Double-click `update-eshraka.bat` to update straight away, or `turn-off-automatic-updates.bat` to stop.
+
 ## Development
 
 ```bash
