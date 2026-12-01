@@ -3,6 +3,8 @@
 #   1. copy .env.example to .env and change the passwords and secret keys
 #   2. docker compose up -d --build
 #   3. docker compose exec web-live python manage.py createsuperuser
+name: eshraka   # fixed name so the data stays the same whatever the folder is called
+
 services:
   db:
     image: postgres:16-alpine
