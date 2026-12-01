@@ -167,3 +167,28 @@ class AuditLog(models.Model):
 
     def delete(self, *args, **kwargs):
         raise ValidationError(_("Audit log entries cannot be deleted."))
+
+
+class PasswordStatus(models.Model):
+    """Whether a user is still on a temporary password set by someone else.
+
+    Set automatically: when an administrator creates a user or sets a user's
+    password, the user must choose their own password at the next login."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                                related_name="password_status", verbose_name=_("user"))
+    must_change = models.BooleanField(_("must choose a new password at next login"), default=False)
+    set_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                               related_name="+", verbose_name=_("temporary password set by"))
+    changed_at = models.DateTimeField(_("changed at"), auto_now=True)
+
+    class Meta:
+        verbose_name = _("password status")
+        verbose_name_plural = _("password statuses")
+
+    def __str__(self):
+        return str(self.user)
+
+    @classmethod
+    def must_change_for(cls, user):
+        return cls.objects.filter(user=user, must_change=True).exists()
