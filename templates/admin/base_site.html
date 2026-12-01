@@ -19,10 +19,12 @@
 {{ block.super }}
 <link rel="stylesheet" href="{% static 'core/eshraka-theme.css' %}">
 <style>
-  .eshraka-test-banner {
-    background: #b45309; color: #fff; text-align: center; padding: 6px 12px;
-    font-weight: 600; letter-spacing: .02em;
+  .eshraka-env-strip {
+    color: #fff; text-align: center; padding: 4px 12px; font-weight: 700;
+    letter-spacing: .3em; font-size: 0.8rem;
   }
+  .eshraka-env-strip.is-test { background: #c2410c; }
+  .eshraka-env-strip.is-production { background: #15803d; }
   .eshraka-lang { display: inline-flex; gap: 6px; align-items: center; margin-inline-start: 12px; }
   .eshraka-lang button {
     background: transparent; border: 1px solid currentColor; color: inherit;
@@ -31,14 +33,17 @@
 </style>
 {% endblock %}
 
+{% block header %}
+<div class="eshraka-env-strip {% if IS_TEST_SYSTEM %}is-test{% else %}is-production{% endif %}">
+  {% if IS_TEST_SYSTEM %}TEST{% else %}PRODUCTION{% endif %}
+</div>
+{{ block.super }}
+{% endblock %}
+
 {% block branding %}
-{% if IS_TEST_SYSTEM %}
-<div class="eshraka-test-banner">{% translate "TEST SYSTEM: not real data" %}</div>
-{% endif %}
-<div id="site-name"><a href="{% url 'admin:index' %}">
+<div id="site-name"><a href="{% url 'admin:index' %}" aria-label="{{ site_header|default:_('Eshraka ERP') }}">
   <img class="eshraka-logo ink" src="{% static 'core/eshraka-logo-ink.png' %}" alt="Eshraka Designs">
   <img class="eshraka-logo gold" src="{% static 'core/eshraka-logo-gold.png' %}" alt="Eshraka Designs">
-  <span class="eshraka-system-name">{{ site_header|default:_('Eshraka ERP') }}</span>
 </a></div>
 {% endblock %}
 

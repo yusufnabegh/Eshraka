@@ -83,15 +83,18 @@ class ScreenTests(TestCase):
         self.assertContains(response, 'dir="rtl"')
         self.assertContains(response, "core/eshraka-logo-ink.png")
         self.assertContains(response, "core/eshraka-theme.css")
+        self.assertContains(response, "eshraka-env-strip is-test")
+        self.assertNotContains(response, "PRODUCTION")
         for name in ("core_companysettings_changelist", "ledger_account_changelist",
                      "ledger_journalentry_add", "posting_accountmapping_changelist", "core_auditlog_changelist"):
             self.assertEqual(self.client.get(reverse(f"admin:{name}")).status_code, 200, name)
 
     @override_settings(ESHRAKA_ENV="live")
-    def test_live_system_has_no_test_banner(self):
+    def test_live_system_shows_production_strip(self):
         self.client.force_login(self.admin)
         response = self.client.get(reverse("admin:index"))
-        self.assertNotContains(response, "eshraka-test-banner\"")
+        self.assertContains(response, "eshraka-env-strip is-production")
+        self.assertNotContains(response, "eshraka-env-strip is-test")
 
 
 class TranslationTests(TestCase):

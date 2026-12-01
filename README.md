@@ -48,8 +48,8 @@ To add a new kind of movement, add one `@rule` function in the right rules file 
 
 | System | Address | Data |
 | --- | --- | --- |
-| Live | http://localhost:8000 | real company data |
-| Test | http://localhost:8001 | training and trying changes; shows an orange **TEST SYSTEM** banner |
+| Live | http://localhost:8000 | real company data; green **PRODUCTION** strip at the top |
+| Test | http://localhost:8001 | training and trying changes; orange **TEST** strip at the top |
 
 A daily backup of both databases is written to `./backups` and kept for 30 days. Copy that folder to an
 external drive or cloud folder too.
