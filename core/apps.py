@@ -8,7 +8,8 @@ class CoreConfig(AppConfig):
     verbose_name = _("Core and settings")
 
     def ready(self):
-        from . import audit
+        from . import audit, passwords
         from .models import CompanySettings, CostCenter, ItemGroup, UnitOfMeasure, Warehouse
 
         audit.track(CompanySettings, CostCenter, Warehouse, UnitOfMeasure, ItemGroup)
+        passwords.connect()
