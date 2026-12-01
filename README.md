@@ -75,7 +75,7 @@ One-time setup:
 
 1. If you started Eshraka from a downloaded ZIP before, open PowerShell in that old folder and run
    `docker compose down`, and keep a copy of its `.env` file.
-2. Install **Git for Windows** from git-scm.com (keep all the default choices).
+2. Install **Git for Windows** from git-scm.com (keep all the default choices), or use GitHub Desktop to clone instead of step 3.
 3. Open PowerShell and run:
    ```powershell
    cd $HOME\Documents
