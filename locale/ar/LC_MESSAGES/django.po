@@ -1,0 +1,569 @@
+#
+msgid ""
+msgstr ""
+"Language: ar\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+#, python-format
+msgid "%(a)s reversed by %(b)s."
+msgstr "تم عكس القيد %(a)s بالقيد %(b)s."
+
+#, python-format
+msgid "%(n)d entries posted."
+msgstr "تم ترحيل %(n)d قيد."
+
+msgid "1 = January. Eshraka's fiscal year runs January to December."
+msgstr "1 = يناير. السنة المالية لإشراقة من يناير إلى ديسمبر."
+
+msgid "A manual entry must be posted by a user."
+msgstr "القيد اليدوي يجب أن يرحّله مستخدم."
+
+msgid "A posted entry cannot be changed. Reverse it instead."
+msgstr "لا يمكن تعديل قيد مرحّل. استخدم القيد العكسي بدلًا من ذلك."
+
+msgid "A posted entry cannot be deleted. Reverse it instead."
+msgstr "لا يمكن حذف قيد مرحّل. استخدم القيد العكسي بدلًا من ذلك."
+
+msgid "A reversal cannot itself be reversed. Post a new entry instead."
+msgstr "لا يمكن عكس قيد عكسي. سجّل قيدًا جديدًا بدلًا من ذلك."
+
+msgid ""
+"Above the purchasing limit and up to this amount: factory manager or "
+"accountant. Above it: owner."
+msgstr ""
+"فوق حد المشتريات وحتى هذا المبلغ: مدير المصنع أو المحاسب. وأكثر منه: صاحب "
+"الشركة."
+
+#, python-format
+msgid "Account %(acc)s is a group account and cannot be used in entries."
+msgstr "الحساب %(acc)s حساب تجميعي ولا يمكن استخدامه في القيود."
+
+#, python-format
+msgid "Account %(acc)s is not active."
+msgstr "الحساب %(acc)s غير نشط."
+
+msgid "Accountant"
+msgstr "المحاسب"
+
+msgid "Accounts (ledger)"
+msgstr "الحسابات (دفتر الأستاذ)"
+
+msgid "Administration"
+msgstr "الإدارة"
+
+#, python-format
+msgid "Amount '%(name)s' cannot be negative."
+msgstr "المبلغ '%(name)s' لا يمكن أن يكون سالبًا."
+
+msgid "Amounts cannot be negative."
+msgstr "المبالغ لا يمكن أن تكون سالبة."
+
+msgid "An entry needs at least two lines."
+msgstr "القيد يحتاج سطرين على الأقل."
+
+msgid "Approval limits"
+msgstr "حدود الموافقات"
+
+msgid "Arabic"
+msgstr "العربية"
+
+msgid "Asset"
+msgstr "أصول"
+
+msgid "Audit log entries cannot be changed."
+msgstr "لا يمكن تعديل سجل المراجعة."
+
+msgid "Audit log entries cannot be deleted."
+msgstr "لا يمكن حذف سجل المراجعة."
+
+msgid "Automatic (from a module)"
+msgstr "تلقائي (من أحد الأقسام)"
+
+msgid "Bank"
+msgstr "البنك"
+
+msgid "Can lock or unlock a month"
+msgstr "يمكنه قفل أو فتح شهر"
+
+msgid "Can post a journal entry"
+msgstr "يمكنه ترحيل قيد"
+
+msgid "Can reverse a posted journal entry"
+msgstr "يمكنه عكس قيد مرحّل"
+
+msgid "Cash on hand"
+msgstr "النقدية بالصندوق"
+
+msgid "Certified work"
+msgstr "أعمال معتمدة"
+
+msgid "Changed"
+msgstr "تعديل"
+
+msgid "Charge-back for extra material"
+msgstr "خصم خامات زائدة"
+
+msgid "Choose a detail account, not a group account."
+msgstr "اختر حسابًا تفصيليًا وليس حسابًا تجميعيًا."
+
+msgid "Company"
+msgstr "الشركة"
+
+msgid "Core and settings"
+msgstr "الإعدادات العامة"
+
+msgid "Cost of goods sold"
+msgstr "تكلفة البضاعة المباعة"
+
+msgid "Created"
+msgstr "إنشاء"
+
+msgid "Customer deposits"
+msgstr "عربون ودفعات مقدمة من العملاء"
+
+msgid "Customers (receivables)"
+msgstr "العملاء (المدينون)"
+
+msgid "Deleted"
+msgstr "حذف"
+
+msgid "Draft"
+msgstr "مسودة"
+
+msgid "Each line needs either a debit or a credit, not both."
+msgstr "كل سطر يحتاج مبلغًا مدينًا أو دائنًا، وليس الاثنين."
+
+msgid "English"
+msgstr "الإنجليزية"
+
+msgid "Equity"
+msgstr "حقوق ملكية"
+
+msgid "Eshraka ERP"
+msgstr "نظام إشراقة"
+
+msgid "Eshraka settings"
+msgstr "إعدادات إشراقة"
+
+#, python-format
+msgid "Event '%(type)s' is missing amounts: %(names)s"
+msgstr "الحدث '%(type)s' ينقصه المبالغ: %(names)s"
+
+msgid "Expense"
+msgstr "مصروفات"
+
+msgid "Factory"
+msgstr "المصنع"
+
+msgid "Factory manager"
+msgstr "مدير المصنع"
+
+msgid "Finance posting layer"
+msgstr "الربط المالي"
+
+msgid "Finished goods"
+msgstr "الإنتاج التام"
+
+msgid "Finished goods inventory"
+msgstr "مخزون الإنتاج التام"
+
+msgid "Goods received not invoiced"
+msgstr "بضاعة مستلمة لم تصل فاتورتها"
+
+msgid "Group accounts only total their children; entries cannot use them."
+msgstr "الحسابات التجميعية تجمع الحسابات التابعة فقط، ولا تُستخدم في القيود."
+
+msgid "Home"
+msgstr "الرئيسية"
+
+msgid "Income"
+msgstr "إيرادات"
+
+msgid "Labour applied to production"
+msgstr "أجور محملة على الإنتاج"
+
+msgid "Liability"
+msgstr "خصوم"
+
+msgid "Lines of a posted entry cannot be changed."
+msgstr "لا يمكن تعديل أسطر قيد مرحّل."
+
+msgid "Lines of a posted entry cannot be deleted."
+msgstr "لا يمكن حذف أسطر قيد مرحّل."
+
+msgid "Lock the selected months"
+msgstr "قفل الشهور المحددة"
+
+msgid "Made-to-order sales"
+msgstr "مبيعات أثاث حسب الطلب"
+
+msgid "Manual entry"
+msgstr "قيد يدوي"
+
+msgid "Manufacturing scrap"
+msgstr "هالك التصنيع"
+
+msgid "Month must be between 1 and 12."
+msgstr "الشهر يجب أن يكون من 1 إلى 12."
+
+msgid "Months locked."
+msgstr "تم قفل الشهور."
+
+msgid "Must be at least the purchasing officer limit."
+msgstr "يجب ألا يقل عن حد مسؤول المشتريات."
+
+#, python-format
+msgid "No account is set for '%(key)s'. Set it in Account mappings."
+msgstr "لا يوجد حساب محدد لـ '%(key)s'. حدده في ربط الحسابات."
+
+msgid "Offcuts inventory"
+msgstr "مخزون البواقي"
+
+msgid "Only posted entries can be reversed. Delete or edit the draft instead."
+msgstr "يمكن عكس القيود المرحّلة فقط. عدّل المسودة أو احذفها بدلًا من ذلك."
+
+msgid "Overhead applied to production"
+msgstr "مصروفات محملة على الإنتاج"
+
+msgid "Owner / General Manager"
+msgstr "صاحب الشركة / المدير العام"
+
+msgid "Payable to subcontractor"
+msgstr "مستحق للمقاول"
+
+#, python-format
+msgid "Post or delete the draft entries of %(p)s before locking it."
+msgstr "رحّل أو احذف مسودات القيود في %(p)s قبل قفله."
+
+msgid "Post the selected entries"
+msgstr "ترحيل القيود المحددة"
+
+msgid "Posted"
+msgstr "مرحّل"
+
+msgid "Project"
+msgstr "مشروع"
+
+msgid "Project costs"
+msgstr "تكلفة المشروعات"
+
+msgid "Project income"
+msgstr "إيرادات المشروعات"
+
+msgid "Project manager / Designer"
+msgstr "مدير المشروع / المصمم"
+
+msgid "Project site"
+msgstr "موقع مشروع"
+
+msgid "Purchases up to this amount are approved by the purchasing officer."
+msgstr "المشتريات حتى هذا المبلغ يوافق عليها مسؤول المشتريات."
+
+msgid "Purchasing officer"
+msgstr "مسؤول المشتريات"
+
+msgid "Raw materials"
+msgstr "الخامات"
+
+msgid "Raw materials inventory"
+msgstr "مخزون الخامات"
+
+msgid "Retention and charge-backs are larger than the certified amount."
+msgstr "الضمان والخصومات أكبر من قيمة المستخلص المعتمد."
+
+msgid "Retention held"
+msgstr "ضمان محتجز"
+
+msgid "Retention payable"
+msgstr "تأمينات محتجزة للمقاولين"
+
+#, python-format
+msgid "Reversal of %(num)s"
+msgstr "عكس القيد %(num)s"
+
+msgid "Reverse the selected entries"
+msgstr "عكس القيود المحددة"
+
+msgid "Sales / Showroom"
+msgstr "المبيعات / المعرض"
+
+msgid "Sales rules"
+msgstr "قواعد المبيعات"
+
+msgid "Scrap and offcuts"
+msgstr "الهالك والبواقي"
+
+msgid ""
+"Set for automatic entries; stops the same business event from being posted "
+"twice."
+msgstr "يُحدد للقيود التلقائية، ويمنع ترحيل نفس الحركة مرتين."
+
+msgid "Showroom"
+msgstr "المعرض"
+
+msgid "Showroom sales"
+msgstr "مبيعات المعرض"
+
+msgid "Stock count differences"
+msgstr "فروقات الجرد"
+
+msgid "Storekeeper"
+msgstr "أمين المخزن"
+
+msgid "Subcontractors payable"
+msgstr "المقاولون من الباطن"
+
+msgid "Suppliers (payables)"
+msgstr "الموردون (الدائنون)"
+
+msgid "System administrator"
+msgstr "مدير النظام"
+
+msgid "TEST SYSTEM: not real data"
+msgstr "نظام تجريبي: البيانات ليست حقيقية"
+
+#, python-format
+msgid "The entry does not balance: debit %(d)s, credit %(c)s."
+msgstr "القيد غير متوازن: مدين %(d)s، دائن %(c)s."
+
+msgid "The entry total cannot be zero."
+msgstr "إجمالي القيد لا يمكن أن يكون صفرًا."
+
+#, python-format
+msgid "The month %(period)s is locked. Nothing more can be posted into it."
+msgstr "شهر %(period)s مقفول. لا يمكن الترحيل فيه."
+
+msgid "The parent must be a group account."
+msgstr "الحساب الرئيسي يجب أن يكون حسابًا تجميعيًا."
+
+msgid "The parent must have the same type."
+msgstr "الحساب الرئيسي يجب أن يكون من نفس النوع."
+
+msgid "The settings cannot be deleted."
+msgstr "لا يمكن حذف الإعدادات."
+
+#, python-format
+msgid "There is no posting rule for '%(type)s'."
+msgstr "لا توجد قاعدة ترحيل لـ '%(type)s'."
+
+msgid "This entry has already been reversed."
+msgstr "تم عكس هذا القيد من قبل."
+
+msgid "This entry is already posted."
+msgstr "هذا القيد مرحّل بالفعل."
+
+msgid "VAT input"
+msgstr "ضريبة القيمة المضافة - مدخلات"
+
+msgid "VAT output"
+msgstr "ضريبة القيمة المضافة - مخرجات"
+
+msgid "Work in progress"
+msgstr "إنتاج تحت التشغيل"
+
+msgid "Workshop supervisor"
+msgstr "مشرف الورشة"
+
+msgid ""
+"You cannot post an entry you created yourself. Another person must approve "
+"it."
+msgstr "لا يمكنك ترحيل قيد أنشأته بنفسك. يجب أن يوافق عليه شخص آخر."
+
+msgid "account"
+msgstr "الحساب"
+
+msgid "account mapping"
+msgstr "ربط حساب"
+
+msgid "account mappings"
+msgstr "ربط الحسابات"
+
+msgid "accounting month"
+msgstr "شهر محاسبي"
+
+msgid "accounting months"
+msgstr "الشهور المحاسبية"
+
+msgid "action"
+msgstr "الإجراء"
+
+msgid "active"
+msgstr "نشط"
+
+msgid "audit log"
+msgstr "سجل المراجعة"
+
+msgid "audit log entry"
+msgstr "سطر سجل المراجعة"
+
+msgid "chart of accounts"
+msgstr "دليل الحسابات"
+
+msgid "code"
+msgstr "الكود"
+
+msgid "company name (Arabic)"
+msgstr "اسم الشركة (عربي)"
+
+msgid "company name (English)"
+msgstr "اسم الشركة (إنجليزي)"
+
+msgid "cost centre"
+msgstr "مركز تكلفة"
+
+msgid "cost centres"
+msgstr "مراكز التكلفة"
+
+msgid "created at"
+msgstr "تاريخ الإنشاء"
+
+msgid "created by"
+msgstr "أنشأه"
+
+msgid "credit"
+msgstr "دائن"
+
+msgid "currency"
+msgstr "العملة"
+
+msgid "date"
+msgstr "التاريخ"
+
+msgid "debit"
+msgstr "مدين"
+
+msgid "default deposit % for made-to-order"
+msgstr "نسبة العربون الافتراضية للأثاث حسب الطلب %"
+
+msgid "description"
+msgstr "البيان"
+
+msgid "entry"
+msgstr "القيد"
+
+msgid "factory manager / accountant approval limit"
+msgstr "حد موافقة مدير المصنع / المحاسب"
+
+msgid "fiscal year start month"
+msgstr "شهر بداية السنة المالية"
+
+msgid "group account"
+msgstr "حساب تجميعي"
+
+msgid "item group"
+msgstr "مجموعة أصناف"
+
+msgid "item groups"
+msgstr "مجموعات الأصناف"
+
+msgid "journal entries"
+msgstr "القيود اليومية"
+
+msgid "journal entry"
+msgstr "قيد يومية"
+
+msgid "journal line"
+msgstr "سطر قيد"
+
+msgid "journal lines"
+msgstr "أسطر القيود"
+
+msgid "kind"
+msgstr "النوع"
+
+msgid "locked"
+msgstr "مقفول"
+
+msgid "locked at"
+msgstr "تاريخ القفل"
+
+msgid "locked by"
+msgstr "قفله"
+
+msgid "minimum profit margin % on quotations"
+msgstr "أقل هامش ربح % في عروض الأسعار"
+
+msgid "month"
+msgstr "الشهر"
+
+msgid "movement"
+msgstr "الحركة"
+
+msgid "name (Arabic)"
+msgstr "الاسم (عربي)"
+
+msgid "name (English)"
+msgstr "الاسم (إنجليزي)"
+
+msgid "number"
+msgstr "الرقم"
+
+msgid "parent account"
+msgstr "الحساب الرئيسي"
+
+msgid "parent group"
+msgstr "المجموعة الرئيسية"
+
+msgid "posted at"
+msgstr "تاريخ الترحيل"
+
+msgid "posted by"
+msgstr "رحّله"
+
+msgid "purchasing officer approval limit"
+msgstr "حد موافقة مسؤول المشتريات"
+
+msgid "record id"
+msgstr "رقم السجل"
+
+msgid "record type"
+msgstr "نوع السجل"
+
+msgid "reference"
+msgstr "المرجع"
+
+msgid "reverses entry"
+msgstr "يعكس القيد"
+
+msgid "source"
+msgstr "المصدر"
+
+msgid "source event"
+msgstr "الحركة المصدر"
+
+msgid "standard VAT rate %"
+msgstr "نسبة ضريبة القيمة المضافة %"
+
+msgid "status"
+msgstr "الحالة"
+
+msgid "summary"
+msgstr "الملخص"
+
+msgid "tax registration number"
+msgstr "رقم التسجيل الضريبي"
+
+msgid "time"
+msgstr "الوقت"
+
+msgid "type"
+msgstr "النوع"
+
+msgid "unit of measure"
+msgstr "وحدة قياس"
+
+msgid "units of measure"
+msgstr "وحدات القياس"
+
+msgid "user"
+msgstr "المستخدم"
+
+msgid "warehouse"
+msgstr "مخزن"
+
+msgid "warehouses"
+msgstr "المخازن"
+
+msgid "year"
+msgstr "السنة"
