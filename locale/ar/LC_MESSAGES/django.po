@@ -1536,6 +1536,27 @@ msgid ""
 "the screen."
 msgstr "هذا المستند به سطور كثيرة، ولذلك تُملأ من إكسل وليس من الشاشة."
 
+msgid "price is an estimate"
+msgstr "السعر تقديري"
+
+msgid "where the price came from"
+msgstr "مصدر السعر"
+
+msgid "Estimated prices are allowed on the Test system only."
+msgstr "الأسعار التقديرية مسموحة في النظام التجريبي فقط."
+
+msgid "Estimated"
+msgstr "تقديري"
+
+msgid "estimate"
+msgstr "تقديري"
+
+msgid "price status"
+msgstr "حالة السعر"
+
+msgid "Estimate for testing."
+msgstr "سعر تقديري للتجربة."
+
 msgid "allow manual accounting entries"
 msgstr "السماح بالقيود اليدوية"
 

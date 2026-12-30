@@ -3,7 +3,7 @@ from io import BytesIO
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import TestCase, override_settings
@@ -11,7 +11,7 @@ from django.urls import reverse
 from openpyxl import Workbook
 
 from core.models import AuditLog, ItemGroup
-from materials.importer import COLUMNS, ImportProblem, import_materials
+from materials.importer import COLUMNS, ESTIMATE_COLUMNS, ImportProblem, import_materials
 from materials.models import Material
 
 LIST = "admin:materials_material_changelist"
@@ -24,13 +24,14 @@ def row(code, **values):
     return {**base, **values}
 
 
-def workbook(*rows, sheet="Materials"):
+def workbook(*rows, sheet="Materials", estimated=False):
     book = Workbook()
     ws = book.active
     ws.title = sheet
-    ws.append([f"عربي\n{title}" for title in COLUMNS.values()])
+    columns = {**COLUMNS, **ESTIMATE_COLUMNS} if estimated else COLUMNS
+    ws.append([f"عربي\n{title}" for title in columns.values()])
     for r in rows:
-        ws.append([r.get(key) for key in COLUMNS])
+        ws.append([r.get(key) for key in columns])
     out = BytesIO()
     book.save(out)
     out.seek(0)
@@ -100,7 +101,7 @@ class MaterialsTests(TestCase):
 
     def test_storekeeper_edits_materials_without_seeing_prices(self):
         m = Material.objects.create(code="T-1", name_ar="خامة", group=ItemGroup.objects.get(code="BOARDS"),
-                                    purchase_price=Decimal("4321"))
+                                    purchase_price=Decimal("4321"), price_estimated=True, price_basis="Secret 4321")
         self.client.force_login(self.user("storekeeper"))
         change = reverse("admin:materials_material_change", args=[m.pk])
         for url in (reverse(LIST), change):
@@ -109,6 +110,7 @@ class MaterialsTests(TestCase):
             self.assertNotContains(response, "4321")
             self.assertNotContains(response, "4,321")
             self.assertNotContains(response, "purchase_price")
+            self.assertNotContains(response, "Secret")
             self.assertNotContains(response, "field-price")
         self.client.post(change, {"kind": "material", "code": "T-1", "name_ar": "خامة مصححة", "group": m.group_id, "active": "on",
                                   "purchase_price": "1"})
@@ -122,6 +124,42 @@ class MaterialsTests(TestCase):
         response = self.client.get(reverse(LIST))
         self.assertContains(response, '<td class="field-old_stock">18</td>')
         self.assertContains(response, '<td class="field-price">12.5</td>')
+
+    def test_estimates_stay_marked_until_a_real_price_replaces_them(self):
+        import_materials(workbook(row("T-1"), row("T-2", price=50), row("T-3"), row("T-5")))
+        guess = {"confidence": "Low", "basis": "Shop average"}
+        rows = [row(f"T-{n}", price=9, **guess) for n in range(1, 5)] + [row("T-5", **guess)]
+        result = import_materials(workbook(*rows, estimated=True))
+        self.assertEqual((result.created, result.prices_filled, result.unchanged), (1, 2, 2))
+        state = lambda code: Material.objects.values_list("purchase_price", "price_estimated", "price_basis").get(code=code)
+        self.assertEqual(state("T-1"), (9, True, "Low: Shop average"))
+        self.assertEqual(state("T-2"), (50, False, ""))          # a real price is never replaced by an estimate
+        self.assertEqual(state("T-4"), (9, True, "Low: Shop average"))
+        self.assertEqual(state("T-5"), (None, False, ""))
+        self.client.force_login(self.admin)
+        self.assertEqual([m.code for m in self.client.get(reverse(LIST), {"price": "estimated"}).context["cl"].queryset],
+                         ["T-1", "T-3", "T-4"])
+        # The real file wins, even when the real price equals the estimate; an empty cell changes nothing.
+        import_materials(workbook(row("T-1", price=12), row("T-3", price=9), row("T-4")))
+        self.assertEqual(state("T-1"), (12, False, ""))
+        self.assertEqual(state("T-3"), (9, False, ""))
+        self.assertTrue(state("T-4")[1])
+        # So does a price typed on the card.
+        m = Material.objects.get(code="T-4")
+        url = reverse("admin:materials_material_change", args=[m.pk])
+        self.assertContains(self.client.get(url), "Shop average")
+        data = {"code": m.code, "name_ar": m.name_ar, "kind": m.kind, "group": m.group_id, "active": "on"}
+        self.client.post(url, {**data, "purchase_price": "9.0000"})
+        self.assertTrue(state("T-4")[1])
+        self.client.post(url, {**data, "purchase_price": "15"})
+        self.assertEqual(state("T-4"), (15, False, ""))
+
+    def test_estimates_cannot_be_saved_on_live(self):
+        m = Material(code="T-1", name_ar="خامة", group=ItemGroup.objects.get(code="BOARDS"), purchase_price=1,
+                     price_estimated=True)
+        with override_settings(ESHRAKA_ENV="live"), self.assertRaises(ValidationError):
+            m.save()
+        self.assertFalse(Material.objects.exists())
 
     def test_price_filter_and_actions(self):
         import_materials(workbook(row("T-1"), row("T-2", price=3)))
