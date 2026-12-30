@@ -64,6 +64,7 @@ ROLES = {
             "core.add_costcenter", "core.change_costcenter",
             "ledger.add_account", "ledger.change_account",
             "ledger.add_journalentry", "ledger.change_journalentry",
+            "ledger.delete_journalentry",   # drafts only: a posted entry can never be deleted
             "ledger.add_journalline", "ledger.change_journalline", "ledger.delete_journalline",
             "ledger.change_fiscalperiod", "ledger.lock_fiscalperiod",
             "ledger.post_journalentry", "ledger.reverse_journalentry",

@@ -28,6 +28,10 @@ def quantity(number):
     return text or "0"
 
 
+# Database columns that hold a cost or a price, on any screen.
+COST_COLUMNS = frozenset({"value", "total_value", "difference_value", "unit_cost", "purchase_price"})
+
+
 class HidesCosts:
     """Fields listed in cost_fields are shown only to people who may see costs."""
 
@@ -41,6 +45,12 @@ class HidesCosts:
         if self.sees_costs(request):
             return names
         return type(names)(n for n in names if n not in self.cost_fields)
+
+    def lookup_allowed(self, lookup, value, request):
+        """A filter typed into the address would let people guess a cost they cannot see."""
+        if not self.sees_costs(request) and COST_COLUMNS.intersection(lookup.split("__")):
+            return False
+        return super().lookup_allowed(lookup, value, request)
 
 
 class LinesInline(HidesCosts, admin.TabularInline):

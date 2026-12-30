@@ -169,7 +169,19 @@ class SheetMixin:
             "title": _("Fill from Excel")})
 
 
-class StoreAdmin(DocumentAdmin):
+class DefaultWarehouse:
+    """New documents start with the usual warehouse already chosen."""
+
+    default_warehouse = "raw"
+
+    def get_changeform_initial_data(self, request):
+        from core.models import Warehouse
+
+        first = Warehouse.objects.filter(kind=self.default_warehouse, active=True).first()
+        return {**({"warehouse": first.pk} if first else {}), **super().get_changeform_initial_data(request)}
+
+
+class StoreAdmin(DefaultWarehouse, DocumentAdmin):
     autocomplete_fields = ("cost_center",)
     cost_fields = ("value_shown",)
     readonly_fields = ("value_shown",)
@@ -188,14 +200,6 @@ class StoreAdmin(DocumentAdmin):
             if name in form.base_fields:
                 form.base_fields[name].required = True
         return form
-
-    default_warehouse = "raw"
-
-    def get_changeform_initial_data(self, request):
-        from core.models import Warehouse
-
-        first = Warehouse.objects.filter(kind=self.default_warehouse, active=True).first()
-        return {**({"warehouse": first.pk} if first else {}), **super().get_changeform_initial_data(request)}
 
 
 @admin.register(OpeningStock)
@@ -313,7 +317,7 @@ class CountLinesInline(LinesInline):
 
 
 @admin.register(StockCount)
-class StockCountAdmin(SheetMixin, DocumentAdmin):
+class StockCountAdmin(DefaultWarehouse, SheetMixin, DocumentAdmin):
     form_fields = ("date", "warehouse", "scope", "top_items", "notes")
     result_fields = ("value_shown",)
     cost_fields = ("value_shown",)
