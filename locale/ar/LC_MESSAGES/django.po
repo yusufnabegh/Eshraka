@@ -587,6 +587,7 @@ msgid ""
 "Your password is temporary. Please choose your own new password to continue."
 msgstr ""
 "كلمة المرور الحالية مؤقتة. من فضلك اختر كلمة مرور جديدة خاصة بك للمتابعة."
+
 msgid "Materials"
 msgstr "الخامات"
 
@@ -730,7 +731,9 @@ msgid "%(count)d materials updated."
 msgstr "تم تحديث %(count)d خامة."
 
 #, python-format
-msgid "%(new)d materials added, %(prices)d prices filled, %(same)d left as they were."
+msgid ""
+"%(new)d materials added, %(prices)d prices filled, %(same)d left as they "
+"were."
 msgstr "تمت إضافة %(new)d خامة، وتسجيل %(prices)d سعر، وترك %(same)d كما هي."
 
 #, python-format
@@ -740,8 +743,24 @@ msgstr "تعذرت قراءة هذه الأسعار: %(codes)s"
 msgid "Import materials from Excel"
 msgstr "استيراد الخامات من إكسل"
 
-msgid "Choose the draft materials list. New materials are added and empty prices are filled. Nothing already entered is changed."
-msgstr "اختر مسودة قائمة الخامات. تُضاف الخامات الجديدة وتُسجل الأسعار الفارغة فقط، ولا يتغير أي شيء تم إدخاله من قبل."
+msgid ""
+"Choose the draft materials list. New materials are added and empty prices "
+"are filled. Nothing already entered is changed."
+msgstr ""
+"اختر مسودة قائمة الخامات. تُضاف الخامات الجديدة وتُسجل الأسعار الفارغة فقط، "
+"ولا يتغير أي شيء تم إدخاله من قبل."
 
 msgid "Import"
 msgstr "استيراد"
+
+msgid "Modules"
+msgstr "الوحدات"
+
+msgid "switched on"
+msgstr "مفعّلة"
+
+msgid "module switch"
+msgstr "تفعيل وحدة"
+
+msgid "module switches"
+msgstr "تفعيل الوحدات"

@@ -1,0 +1,11 @@
+# Never copy secrets, data or local tools into the app image.
+.env
+.git
+.venv
+backups
+db.sqlite3
+staticfiles
+update.log
+*.version
+live-versions.log
+**/__pycache__

@@ -86,7 +86,8 @@ class ScreenTests(TestCase):
         self.assertContains(response, "eshraka-env-strip is-test")
         self.assertNotContains(response, "PRODUCTION")
         for name in ("core_companysettings_changelist", "ledger_account_changelist",
-                     "ledger_journalentry_add", "posting_accountmapping_changelist", "core_auditlog_changelist"):
+                     "ledger_journalentry_add", "posting_accountmapping_changelist", "core_auditlog_changelist",
+                     "features_moduleswitch_changelist"):
             self.assertEqual(self.client.get(reverse(f"admin:{name}")).status_code, 200, name)
 
     @override_settings(ESHRAKA_ENV="live")
