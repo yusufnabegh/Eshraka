@@ -79,6 +79,11 @@ class MaterialAdmin(admin.ModelAdmin):
     def sees_price(self, request):
         return request.user.has_perm("materials.view_material_price")
 
+    def lookup_allowed(self, lookup, value, request):
+        if "purchase_price" in lookup.split("__") and not self.sees_price(request):
+            return False
+        return super().lookup_allowed(lookup, value, request)
+
     def can_import(self, request):
         return settings.ESHRAKA_ENV == "test" and request.user.has_perm("materials.import_material")
 

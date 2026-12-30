@@ -1,5 +1,6 @@
 from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from . import services
@@ -69,6 +70,9 @@ class JournalEntryAdmin(admin.ModelAdmin):
         if obj and obj.is_posted:
             return False
         return super().has_delete_permission(request, obj)
+
+    def get_changeform_initial_data(self, request):
+        return {"date": timezone.localdate(), **super().get_changeform_initial_data(request)}
 
     def save_model(self, request, obj, form, change):
         if not change:
