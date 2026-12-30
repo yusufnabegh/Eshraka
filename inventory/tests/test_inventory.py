@@ -614,6 +614,13 @@ class ScreenTests(Base, TestCase):
         self.do(doc, "approve", by="factory_manager")
         self.assertEqual(doc.total_value, D("1650"))
 
+    def test_accountant_can_add_a_job_order_to_issue_to(self):
+        self.login("accountant")
+        self.client.post(reverse("admin:core_costcenter_add"), {"code": "JOB-9", "name_ar": "مكتب", "kind": "job", "active": "on"})
+        self.receive(self.mdf, "5", "100")
+        self.issue(self.mdf, "2", CostCenter.objects.get(code="JOB-9"))
+        self.assertEqual(bal("1141"), D("200"))
+
     def test_forbidden_reports(self):
         self.login("storekeeper")
         self.assertEqual(self.client.get(reverse("report", args=["stock-vs-ledger"])).status_code, 403)

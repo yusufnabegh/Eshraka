@@ -34,10 +34,11 @@ class NamedAdmin(admin.ModelAdmin):
 
 @admin.register(CostCenter)
 class CostCenterAdmin(NamedAdmin):
-    """Projects, stages and job orders add their own rows; only the fixed cost
-    centres are edited here."""
+    """Until the production and projects modules exist, job orders and projects
+    are added here by hand. Those modules will then add their own rows, and
+    their kinds leave this list."""
 
-    BASIC = ("showroom", "factory", "admin")
+    BASIC = ("showroom", "factory", "admin", "job", "project")
     list_display = ("code", "name_ar", "name_en", "kind", "parent", "active")
     list_filter = ("kind", "active")
     fields = ("code", "name_ar", "name_en", "kind", "active")
