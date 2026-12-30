@@ -11,6 +11,7 @@ Arabic first (right to left), English available. Built from scratch on Python, D
 ```
 core/        users, the 9 roles, Eshraka Settings, cost centres, warehouses, units, item groups, audit log
 ledger/      chart of accounts, journal entries, accounting months (the ONLY module that writes entries)
+materials/   materials list (item cards) and the Excel import, which works on Test only
 posting/     finance posting layer: turns business events into balanced journal entries
   rules/     one file per business area: purchasing, stock, manufacturing, sales, projects, subcontracting
 locale/ar/   Arabic translations

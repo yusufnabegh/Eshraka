@@ -132,3 +132,7 @@ html[data-theme="dark"] .inline-group h2 { color: #0b0b0b; }
 .login .eshraka-logo { height: 64px; }
 
 .eshraka-lang button { border-color: var(--gold) !important; color: var(--header-link-color) !important; }
+
+/* The open section in the side menu keeps its gold title on the dark bar. */
+#nav-sidebar .current-app .section:link,
+#nav-sidebar .current-app .section:visited { color: #e8c46a; }
