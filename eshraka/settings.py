@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "core",
     "ledger",
     "posting",
+    "features",
 ]
 
 MIDDLEWARE = [

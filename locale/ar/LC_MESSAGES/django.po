@@ -567,3 +567,18 @@ msgstr "المخازن"
 
 msgid "year"
 msgstr "السنة"
+
+msgid "Modules"
+msgstr "الوحدات"
+
+msgid "switched on"
+msgstr "مفعّلة"
+
+msgid "module switch"
+msgstr "تفعيل وحدة"
+
+msgid "module switches"
+msgstr "تفعيل الوحدات"
+
+msgid "changed at"
+msgstr "تاريخ التغيير"

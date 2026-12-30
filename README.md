@@ -82,11 +82,34 @@ One-time setup:
    git clone https://github.com/yusufnabegh/Eshraka.git
    ```
 4. Copy your `.env` file into the new `Documents\Eshraka` folder, then double-click `update-eshraka.bat` there once.
-5. Double-click `turn-on-automatic-updates.bat`.
+5. Double-click `approve-live-update.bat` once to put that first version on Live.
+6. Double-click `turn-on-automatic-updates.bat`.
 
-From then on Windows checks GitHub every hour while you are logged in. When there is a new version it first
-backs up the Live database into `backups\`, then installs the new version and restarts. Each check is written to
-`update.log`. Double-click `update-eshraka.bat` to update straight away, or `turn-off-automatic-updates.bat` to stop.
+### Test first, Live after approval
+
+| Step | What happens | Who |
+| --- | --- | --- |
+| A change is merged on GitHub | Automatic tests have already passed | Developer, Yusuf merges |
+| Within the hour | `update-eshraka.bat` installs it on **Test** only (port 8001) | Automatic |
+| Try it on Test | Check the change with Test data | Yusuf |
+| `approve-live-update.bat` | Backs up the Live database, keeps the old version, installs the Test version on **Live** | Yusuf |
+| Something wrong on Live | `restore-live-backup.bat` restores a backup and can put the previous version back | Yusuf |
+
+Live never builds from the folder directly: it only runs a version that was approved after running on Test.
+`live-versions.log` lists every approval and restore. Each check is written to `update.log`.
+`turn-off-automatic-updates.bat` stops the hourly check.
+
+### Module switches
+
+A new module registers itself with `features.registry.register(code, name_ar, name_en)` and its admin classes
+inherit `ModuleGatedAdmin` with `module_code`. It starts **on** in Test and **off** in Live, and the owner or
+system administrator switches it on in *Modules > Module switches* when it is ready.
+
+### Rules for changes
+
+- Modules connect through documents and posting events, never through another module's tables.
+- Database changes only add. A column or table is removed in a later release, once nothing uses it.
+- Every change comes with tests, and all earlier tests must still pass.
 
 ## Development
 

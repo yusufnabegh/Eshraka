@@ -30,7 +30,10 @@ VIEW_FINANCE = [
 ROLES = {
     "owner": {
         "name": _("Owner / General Manager"),
-        "perms": VIEW_SETUP + VIEW_FINANCE + ["core.view_companysettings", "core.view_auditlog"],
+        "perms": VIEW_SETUP + VIEW_FINANCE + [
+            "core.view_companysettings", "core.view_auditlog",
+            "features.view_moduleswitch", "features.change_moduleswitch",
+        ],
     },
     "accountant": {
         "name": _("Accountant"),
@@ -75,6 +78,7 @@ ROLES = {
             "core.view_companysettings", "core.change_companysettings", "core.view_auditlog",
             "auth.view_user", "auth.add_user", "auth.change_user", "auth.view_group",
             "posting.view_accountmapping", "posting.change_accountmapping",
+            "features.view_moduleswitch", "features.change_moduleswitch",
         ],
     },
 }
