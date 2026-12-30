@@ -110,10 +110,6 @@ html[data-theme="dark"] {
 .eshraka-logo { height: 40px; width: auto; }
 .eshraka-logo.ink { display: var(--logo-ink); }
 .eshraka-logo.gold { display: var(--logo-gold); }
-.eshraka-system-name {
-  font-size: 0.95rem; font-weight: 600; color: var(--gold-deep);
-  border-inline-start: 1px solid var(--border-color); padding-inline-start: 12px;
-}
 
 /* Section captions: black bars with gold text (bright) / gold bars with black text (dark) */
 .module h2, .module caption, .inline-group h2 {
@@ -128,7 +124,38 @@ html[data-theme="dark"] .inline-group h2 { color: #0b0b0b; }
 
 .login #header { justify-content: center; }
 .login #site-name a { flex-direction: column; gap: 8px; }
-.login .eshraka-system-name { border: 0; padding: 0; }
 .login .eshraka-logo { height: 64px; }
 
 .eshraka-lang button { border-color: var(--gold) !important; color: var(--header-link-color) !important; }
+
+/* The open section in the side menu keeps its gold title on the dark bar. */
+#nav-sidebar .current-app .section:link,
+#nav-sidebar .current-app .section:visited { color: #e8c46a; }
+
+/* Documents: status, workflow buttons */
+.doc-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.doc-tools { margin-inline-start: auto; display: flex; gap: 8px; }
+.doc-tools .button, .report-filters .button { padding: 8px 14px; text-decoration: none; }
+.doc-status { padding: 4px 14px; border-radius: 999px; font-weight: 700; background: var(--selected-bg); color: var(--body-loud-color); }
+.doc-status.is-posted, .doc-status.is-approved, .doc-status.is-closed { background: #15803d; color: #fff; }
+.doc-status.is-submitted { background: #c2410c; color: #fff; }
+.doc-status.is-reversed, .doc-status.is-cancelled { background: #6b7280; color: #fff; }
+.doc-steps { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 14px; }
+.doc-steps form { display: flex; gap: 6px; align-items: center; }
+.doc-steps button { padding: 9px 16px; cursor: pointer; }
+.doc-steps button.is-danger { background: #b91c1c; color: #fff; }
+
+/* Home screen and reports */
+.home-cards { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
+.home-card { flex: 1 1 200px; border: 1px solid var(--border-color); border-top: 4px solid var(--gold); border-radius: 6px; padding: 14px 16px; background: var(--darkened-bg); color: var(--body-fg); }
+.home-card span { display: block; color: var(--body-quiet-color); } .home-card strong { font-size: 1.25rem; }
+.home-alerts, .report-list { padding: 0; margin: 0 0 14px; }
+.home-alerts li, .report-list li { list-style: none; border-bottom: 1px solid var(--hairline-color); }
+.home-alerts a, .report-list a { display: block; padding: 10px 14px; }
+.home-alerts b { display: inline-block; min-width: 2.2em; text-align: center; border-radius: 999px; background: var(--selected-bg); color: var(--body-loud-color); margin-inline-end: 8px; }
+.home-alerts .is-urgent b { background: #c2410c; color: #fff; }
+.eshraka-home .module > p { padding: 10px 14px; }
+.report-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 14px; }
+.report-filters label { display: flex; flex-direction: column; gap: 4px; }
+table.report { width: 100%; } table.report tr.is-bad td { color: #b91c1c; font-weight: 700; }
+table.report tr.is-good td { color: #15803d; }

@@ -38,6 +38,9 @@ INSTALLED_APPS = [
     "core",
     "ledger",
     "posting",
+    "materials",
+    "inventory",
+    "features",
 ]
 
 MIDDLEWARE = [
@@ -50,6 +53,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "core.middleware.CurrentUserMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "core.middleware.ForcePasswordChangeMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -66,6 +70,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.environment",
+                "core.context_processors.home",
             ],
         },
     },
@@ -93,6 +98,7 @@ LANGUAGES = [("ar", _("Arabic")), ("en", _("English"))]
 LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = "Africa/Cairo"
 USE_I18N = True
+FORMAT_MODULE_PATH = ["eshraka.formats"]
 USE_TZ = True
 
 STATIC_URL = "static/"
@@ -106,3 +112,6 @@ if DEBUG:
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "admin:login"
+
+# Long documents (a count sheet or opening stock with every item) send many fields.
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 20000

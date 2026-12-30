@@ -1,0 +1,19 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">{% translate "Home" %}</a>
+&rsaquo; <a href="{% url 'reports' %}">{% translate "Reports" %}</a> &rsaquo; {{ title }}</div>{% endblock %}
+{% block content %}
+{% if report.help %}<p class="help">{{ report.help }}</p>{% endif %}
+<form method="get" class="report-filters">
+  {% for field in form %}<label>{{ field.label }} {{ field }}</label>{{ field.errors }}{% endfor %}
+  {% if form.fields %}<button type="submit" class="button">{% translate "Show" %}</button>{% endif %}
+  <a class="button" href="{{ excel_url }}">{% translate "Download Excel" %}</a>
+</form>
+<div class="results"><table class="report"><thead><tr>{% for c in columns %}<th scope="col">{{ c.label|capfirst }}</th>{% endfor %}</tr></thead>
+<tbody>
+{% for row in rows %}<tr class="{% if row.level %}is-{{ row.level }}{% endif %}">{% for text, kind in row.cells %}<td class="is-{{ kind }}">{% if forloop.first and row.url %}<a href="{{ row.url }}">{{ text }}</a>{% elif kind == "text" %}{{ text }}{% else %}<bdi dir="ltr">{{ text }}</bdi>{% endif %}</td>{% endfor %}</tr>
+{% empty %}<tr><td colspan="{{ columns|length }}">{% translate "Nothing to show." %}</td></tr>{% endfor %}
+</tbody>
+{% if totals %}<tfoot><tr>{% for t in totals %}<th>{% if forloop.first and not t %}{% translate "Total" %}{% else %}<bdi dir="ltr">{{ t }}</bdi>{% endif %}</th>{% endfor %}</tr></tfoot>{% endif %}
+</table></div>
+{% endblock %}

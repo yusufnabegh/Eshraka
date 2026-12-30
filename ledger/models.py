@@ -36,6 +36,9 @@ class Account(models.Model):
     is_group = models.BooleanField(_("group account"), default=False,
                                    help_text=_("Group accounts only total their children; entries cannot use them."))
     active = models.BooleanField(_("active"), default=True)
+    documents_only = models.BooleanField(
+        _("documents only"), default=False,
+        help_text=_("Only documents (receipts, issues, invoices) post to this account; manual entries are refused."))
 
     class Meta:
         ordering = ["code"]

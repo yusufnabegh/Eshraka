@@ -8,7 +8,7 @@ from .models import Account, FiscalPeriod, JournalEntry, JournalLine
 
 @admin.register(Account)
 class AccountAdmin(admin.ModelAdmin):
-    list_display = ("code", "name_ar", "name_en", "type", "parent", "is_group", "active")
+    list_display = ("code", "name_ar", "name_en", "type", "parent", "is_group", "documents_only", "active")
     list_filter = ("type", "is_group", "active")
     search_fields = ("code", "name_ar", "name_en")
 
@@ -91,6 +91,10 @@ class JournalEntryAdmin(admin.ModelAdmin):
     @admin.action(description=_("Reverse the selected entries"), permissions=["reverse"])
     def reverse_selected(self, request, queryset):
         for entry in queryset:
+            if entry.source == JournalEntry.Source.AUTOMATIC:
+                self.message_user(request, _("%(num)s came from a document. Reverse the document instead, so that "
+                                             "stock and accounts stay equal.") % {"num": entry.number}, messages.ERROR)
+                continue
             try:
                 rev = services.reverse(entry, request.user)
                 self.message_user(request, _("%(a)s reversed by %(b)s.") % {"a": entry.number, "b": rev.number},

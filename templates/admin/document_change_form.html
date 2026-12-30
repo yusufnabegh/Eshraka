@@ -1,0 +1,37 @@
+{% extends "admin/change_form.html" %}
+{% load i18n admin_urls %}
+
+{% block object-tools %}
+{% if document %}
+<div class="doc-bar">
+  <span class="doc-status is-{{ document.status }}">{{ document.get_status_display }}</span>
+  {% if document.approval_note %}<span class="doc-note">{{ document.approval_note|linebreaksbr }}</span>{% endif %}
+  <span class="doc-tools">
+    {% if sheet_url %}<a class="button" href="{{ sheet_url }}">{% translate "Fill from Excel" %}</a>{% endif %}
+    {% if print_url %}<a class="button" href="{{ print_url }}" target="_blank">{% translate "Print" %}</a>{% endif %}
+  </span>
+</div>
+{% if long_document %}<p class="help">{% translate "This document has many lines, so they are filled from Excel instead of on the screen." %}</p>{% endif %}
+{% if other_steps %}
+<div class="doc-steps">
+  {% for step in other_steps %}
+  <form method="post" action="{% url opts|admin_urlname:'step' document.pk step.key %}">{% csrf_token %}
+    {% if step.needs_reason %}<input type="text" name="reason" required maxlength="300" placeholder="{% translate 'Reason' %}" aria-label="{% translate 'Reason' %}">{% endif %}
+    <button type="submit" class="button {% if step.danger %}is-danger{% else %}default{% endif %}">{{ step.label }}</button>
+  </form>
+  {% endfor %}
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}
+
+{% block submit_buttons_bottom %}
+{{ block.super }}
+{% if form_steps %}
+<div class="submit-row doc-steps-row">
+  {% for step in form_steps %}
+  <input type="submit" class="default doc-step" name="_step-{{ step.key }}" value="{{ step.label }}">
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

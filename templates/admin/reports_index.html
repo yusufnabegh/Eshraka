@@ -1,0 +1,9 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block content %}
+{% for group, reports in groups %}
+<div class="module"><h2>{{ group }}</h2><ul class="report-list">
+{% for report in reports %}<li><a href="{% url 'report' report.key %}">{{ report.title }}</a></li>{% endfor %}
+</ul></div>
+{% empty %}<p>{% translate "There are no reports for your role yet." %}</p>{% endfor %}
+{% endblock %}

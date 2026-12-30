@@ -6,3 +6,7 @@ staticfiles/
 backups/
 .env
 update.log
+test.version
+live.version
+live-versions.log
+live-previous.version

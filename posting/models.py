@@ -32,6 +32,10 @@ class MappingKey(models.TextChoices):
     COUNT_DIFFERENCES = "stock_count_differences", _("Stock count differences")
     LABOUR_APPLIED = "labour_applied", _("Labour applied to production")
     OVERHEAD_APPLIED = "overhead_applied", _("Overhead applied to production")
+    OPENING_EQUITY = "opening_equity", _("Opening balances")
+    STOCK_REVALUATION = "stock_revaluation", _("Stock cost corrections")
+    SUPPLIES_FACTORY = "supplies_factory", _("Factory supplies used")
+    SUPPLIES_ADMIN = "supplies_admin", _("Office and showroom supplies used")
 
 
 # Starting mapping to the seeded chart of accounts.
@@ -59,6 +63,10 @@ DEFAULT_MAPPING = {
     MappingKey.COUNT_DIFFERENCES: "5104",
     MappingKey.LABOUR_APPLIED: "5203",
     MappingKey.OVERHEAD_APPLIED: "5204",
+    MappingKey.OPENING_EQUITY: "3103",
+    MappingKey.STOCK_REVALUATION: "5105",
+    MappingKey.SUPPLIES_FACTORY: "5205",
+    MappingKey.SUPPLIES_ADMIN: "5305",
 }
 
 

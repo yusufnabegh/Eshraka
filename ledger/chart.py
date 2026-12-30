@@ -36,6 +36,7 @@ CHART = [
     ("3", None, E, True, "حقوق الملكية", "Equity"),
     ("3101", "3", E, False, "رأس المال", "Capital"),
     ("3102", "3", E, False, "الأرباح المحتجزة", "Retained earnings"),
+    ("3103", "3", E, False, "أرصدة افتتاحية", "Opening balances"),
     ("4", None, I, True, "الإيرادات", "Income"),
     ("4101", "4", I, False, "مبيعات المعرض", "Showroom sales"),
     ("4102", "4", I, False, "مبيعات أثاث حسب الطلب", "Made-to-order sales"),
@@ -47,17 +48,24 @@ CHART = [
     ("5102", "51", X, False, "تكلفة المشروعات", "Project costs"),
     ("5103", "51", X, False, "هالك التصنيع", "Manufacturing scrap"),
     ("5104", "51", X, False, "فروقات الجرد", "Stock count differences"),
+    ("5105", "51", X, False, "تسويات تكلفة المخزون", "Stock cost corrections"),
     ("52", "5", X, True, "تكاليف المصنع", "Factory costs"),
     ("5201", "52", X, False, "أجور المصنع", "Factory wages"),
     ("5202", "52", X, False, "مصروفات المصنع غير المباشرة", "Factory overheads"),
     ("5203", "52", X, False, "أجور محملة على الإنتاج", "Labour applied to production"),
     ("5204", "52", X, False, "مصروفات محملة على الإنتاج", "Overhead applied to production"),
+    ("5205", "52", X, False, "خامات ومهمات استهلاكية للمصنع", "Factory supplies used"),
     ("53", "5", X, True, "المصروفات الإدارية", "Administrative expenses"),
     ("5301", "53", X, False, "رواتب إدارية", "Administrative salaries"),
     ("5302", "53", X, False, "إيجار", "Rent"),
     ("5303", "53", X, False, "كهرباء ومياه", "Utilities"),
     ("5304", "53", X, False, "مصروفات بنكية", "Bank charges"),
+    ("5305", "53", X, False, "مهمات ومستلزمات مستهلكة", "Office and showroom supplies used"),
 ]
+
+# Accounts that only documents may post to. A manual entry here would make the
+# account disagree with the stock behind it.
+DOCUMENTS_ONLY = {"1140", "1141", "1142", "1143"}
 
 
 @transaction.atomic
@@ -67,7 +75,8 @@ def load_chart():
     for code, parent, typ, is_group, ar, en in CHART:
         account, was_created = Account.objects.get_or_create(
             code=code,
-            defaults={"parent": by_code.get(parent), "type": typ, "is_group": is_group, "name_ar": ar, "name_en": en},
+            defaults={"parent": by_code.get(parent), "type": typ, "is_group": is_group, "name_ar": ar, "name_en": en,
+                      "documents_only": code in DOCUMENTS_ONLY},
         )
         by_code[code] = account
         created += was_created
