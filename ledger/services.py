@@ -92,6 +92,11 @@ def post(entry: JournalEntry, user=None):
     lines = [Line(l.account, l.debit, l.credit, l.cost_center, l.description)
              for l in entry.lines.select_related("account")]
     validate_lines(lines)
+    if entry.source == JournalEntry.Source.MANUAL:
+        for line in lines:
+            if line.account.documents_only:
+                raise LedgerError(_("Account %(acc)s takes entries from documents only, not manual entries.")
+                                  % {"acc": line.account.code})
     ensure_open(entry.date)
     entry.status = JournalEntry.Status.POSTED
     entry.posted_by = user

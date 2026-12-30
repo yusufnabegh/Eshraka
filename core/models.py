@@ -36,6 +36,16 @@ class CompanySettings(models.Model):
     minimum_margin_percent = models.DecimalField(
         _("minimum profit margin % on quotations"), max_digits=5, decimal_places=2, default=Decimal("20.00"),
     )
+    maximum_discount_percent = models.DecimalField(
+        _("discount % that needs no owner approval"), max_digits=5, decimal_places=2, default=Decimal("10.00"))
+    price_tolerance_percent = models.DecimalField(
+        _("purchase price increase % allowed without a reason"), max_digits=5, decimal_places=2, default=Decimal("5.00"))
+    receipt_tolerance_percent = models.DecimalField(
+        _("over-receipt % allowed"), max_digits=5, decimal_places=2, default=Decimal("5.00"))
+    match_tolerance_percent = models.DecimalField(
+        _("three-way match tolerance %"), max_digits=5, decimal_places=2, default=Decimal("1.00"))
+    count_tolerance_percent = models.DecimalField(
+        _("count difference % that needs no approval"), max_digits=5, decimal_places=2, default=Decimal("2.00"))
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -90,15 +100,21 @@ class BilingualNamed(models.Model):
 
 
 class CostCenter(BilingualNamed):
-    """Where profit and cost are measured: showroom, factory, each project."""
+    """A cost object: where cost lands. Showroom, factory and administration are
+    set up once; each project, project stage and job order adds its own row
+    through its module, so every cost can be followed to one of them."""
 
     class Kind(models.TextChoices):
         SHOWROOM = "showroom", _("Showroom")
         FACTORY = "factory", _("Factory")
         PROJECT = "project", _("Project")
         ADMIN = "admin", _("Administration")
+        STAGE = "stage", _("Project stage")
+        JOB = "job", _("Job order")
 
     kind = models.CharField(_("kind"), max_length=20, choices=Kind.choices)
+    parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.PROTECT, related_name="children",
+                               verbose_name=_("belongs to"))
 
     class Meta(BilingualNamed.Meta):
         verbose_name = _("cost centre")
@@ -192,3 +208,6 @@ class PasswordStatus(models.Model):
     @classmethod
     def must_change_for(cls, user):
         return cls.objects.filter(user=user, must_change=True).exists()
+
+
+from .documents import NumberSequence  # noqa: E402,F401  (a table that belongs to core)

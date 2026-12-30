@@ -89,13 +89,14 @@ class MaterialAdmin(admin.ModelAdmin):
 
     def get_list_filter(self, request):
         price = (MissingPriceFilter,) if self.sees_price(request) else ()
-        return ("group", "usage", "reviewed", "unit_assumed", DuplicateFilter, *price, "active")
+        return ("kind", "group", "usage", "reviewed", "unit_assumed", DuplicateFilter, *price, "active")
 
     def get_fieldsets(self, request, obj=None):
         price = [(_("Price"), {"fields": ("purchase_price",)})] if self.sees_price(request) else []
         return [
-            (None, {"fields": ("code", "name_ar", "name_en", "group", "material_type", "active")}),
+            (None, {"fields": ("code", "name_ar", "name_en", "kind", "group", "material_type", "active")}),
             (_("Unit and size"), {"fields": ("unit", "unit_assumed", "thickness", "width", "length", "color_code")}),
+            (_("Stock"), {"fields": ("reorder_level",)}),
             *price,
             (_("Checking"), {"fields": ("reviewed", "possible_duplicates", "review_note", "client_name", "usage")}),
             (_("From the old Excel"), {"fields": ("old_stock", "original_name", "source")}),

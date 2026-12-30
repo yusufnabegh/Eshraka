@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "ledger",
     "posting",
     "materials",
+    "inventory",
     "features",
 ]
 
@@ -69,6 +70,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.environment",
+                "core.context_processors.home",
             ],
         },
     },
@@ -109,3 +111,6 @@ if DEBUG:
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "admin:login"
+
+# Long documents (a count sheet or opening stock with every item) send many fields.
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 20000

@@ -8,7 +8,7 @@ from ._helpers import cr, dr
       description="Storekeeper receives goods: stock up, owed to supplier until the invoice arrives")
 def goods_received(e, acc):
     cost = e.amount("cost")
-    return [dr(acc("inventory_raw"), cost, e), cr(acc("grni"), cost, e)]
+    return [dr(acc(e.options.get("stock", "inventory_raw")), cost, e), cr(acc("grni"), cost, e)]
 
 
 @rule("purchase.supplier_invoice", required=("net",),

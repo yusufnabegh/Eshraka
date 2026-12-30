@@ -1,0 +1,14 @@
+{% extends "admin/index.html" %}
+{% load i18n %}
+{% block content %}
+<div class="eshraka-home">
+  <div class="home-cards">
+    {% for card in home_cards %}<a class="home-card" href="{{ card.url }}"><span>{{ card.label }}</span><strong><bdi dir="ltr">{{ card.text }}</bdi></strong></a>{% endfor %}
+    <a class="home-card" href="{% url 'reports' %}"><span>{% translate "Reports" %}</span><strong>{% translate "Open the reports" %}</strong></a>
+  </div>
+  <div class="module"><h2>{% translate "Needs action" %}</h2>
+  {% if home_alerts %}<ul class="home-alerts">{% for a in home_alerts %}<li class="{% if a.urgent %}is-urgent{% endif %}"><a href="{{ a.url }}"><b>{{ a.count }}</b> {{ a.label }}</a></li>{% endfor %}</ul>
+  {% else %}<p>{% translate "Nothing is waiting for you." %}</p>{% endif %}</div>
+</div>
+{{ block.super }}
+{% endblock %}

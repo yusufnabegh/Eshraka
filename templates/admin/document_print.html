@@ -1,0 +1,31 @@
+{% load i18n static %}{% get_current_language as LANG %}{% get_current_language_bidi as BIDI %}<!doctype html>
+<html lang="{{ LANG }}" dir="{% if BIDI %}rtl{% else %}ltr{% endif %}">
+<head>
+<meta charset="utf-8"><title>{{ title }} {{ obj.number }}</title>
+<style>
+  body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; color: #111; max-width: 190mm; margin: 10mm auto; font-size: 13px; }
+  header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #c9a227; padding-bottom: 8px; }
+  header img { height: 48px; } h1 { font-size: 20px; margin: 0; } h2 { font-size: 14px; margin: 18px 0 6px; }
+  dl { display: grid; grid-template-columns: max-content 1fr max-content 1fr; gap: 6px 14px; margin: 14px 0; }
+  dt { color: #666; } dd { margin: 0; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; } th, td { border: 1px solid #bbb; padding: 5px 7px; text-align: start; }
+  th { background: #f6efd9; } .signs { display: flex; gap: 24px; margin-top: 40px; }
+  .signs div { flex: 1; border-top: 1px solid #555; padding-top: 6px; } .test { color: #c2410c; font-weight: 700; }
+  @media print { .no-print { display: none; } body { margin: 0 auto; } tr { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<p class="no-print"><button onclick="window.print()">{% translate "Print" %}</button></p>
+<header>
+  <div><h1>{{ title }}</h1>{% if BIDI %}{{ company.company_name_ar }}{% else %}{{ company.company_name_en }}{% endif %}
+  {% if IS_TEST_SYSTEM %}<div class="test">TEST</div>{% endif %}</div>
+  <img src="{% static 'core/eshraka-logo-ink.png' %}" alt="Eshraka Designs">
+</header>
+<dl>{% for label, value in header %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
+{% for table in tables %}
+<h2>{{ table.title }}</h2>
+<table><thead><tr>{% for h in table.head %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in table.rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+{% endfor %}
+<div class="signs"><div>{% translate "Prepared by" %}</div><div>{% translate "Received by" %}</div><div>{% translate "Approved by" %}</div></div>
+</body></html>

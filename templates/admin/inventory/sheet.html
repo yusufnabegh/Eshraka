@@ -1,0 +1,14 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'admin/css/forms.css' %}">{% endblock %}
+{% block content %}
+<ol>
+  <li><a href="?download=1">{% translate "Download the sheet" %}</a> ({{ document.number }})</li>
+  <li>{% translate "Write the quantities in Excel and save the file. Leave the quantity empty for items you skip." %}</li>
+  <li>{% translate "Choose the file here and load it. If one row is wrong, nothing is loaded." %}</li>
+</ol>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+  <fieldset class="module aligned"><div class="form-row">{{ form.file.errors }}{{ form.file.label_tag }}{{ form.file }}</div></fieldset>
+  <div class="submit-row"><input type="submit" class="default" value="{% translate 'Load the file' %}"></div>
+</form>
+{% endblock %}

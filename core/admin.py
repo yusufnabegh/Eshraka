@@ -14,7 +14,9 @@ class CompanySettingsAdmin(admin.ModelAdmin):
         (_("Company"), {"fields": ("company_name_ar", "company_name_en", "tax_number", "currency",
                                    "fiscal_year_start_month", "vat_rate")}),
         (_("Approval limits"), {"fields": ("purchasing_officer_limit", "manager_limit")}),
-        (_("Sales rules"), {"fields": ("default_deposit_percent", "minimum_margin_percent")}),
+        (_("Sales rules"), {"fields": ("default_deposit_percent", "minimum_margin_percent", "maximum_discount_percent")}),
+        (_("Purchasing and stock rules"), {"fields": ("price_tolerance_percent", "receipt_tolerance_percent",
+                                                      "match_tolerance_percent", "count_tolerance_percent")}),
     )
 
     def has_add_permission(self, request):
@@ -32,8 +34,24 @@ class NamedAdmin(admin.ModelAdmin):
 
 @admin.register(CostCenter)
 class CostCenterAdmin(NamedAdmin):
-    list_display = ("code", "name_ar", "name_en", "kind", "active")
+    """Projects, stages and job orders add their own rows; only the fixed cost
+    centres are edited here."""
+
+    BASIC = ("showroom", "factory", "admin")
+    list_display = ("code", "name_ar", "name_en", "kind", "parent", "active")
     list_filter = ("kind", "active")
+    fields = ("code", "name_ar", "name_en", "kind", "active")
+
+    def has_change_permission(self, request, obj=None):
+        return (obj is None or obj.kind in self.BASIC) and super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        return (obj is None or obj.kind in self.BASIC) and super().has_delete_permission(request, obj)
+
+    def formfield_for_choice_field(self, db_field, request, **kwargs):
+        if db_field.name == "kind":
+            kwargs["choices"] = [c for c in CostCenter.Kind.choices if c[0] in self.BASIC]
+        return super().formfield_for_choice_field(db_field, request, **kwargs)
 
 
 @admin.register(Warehouse)

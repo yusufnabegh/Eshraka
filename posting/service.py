@@ -58,3 +58,9 @@ def publish(event: BusinessEvent, user=None) -> JournalEntry:
         date=event.date, lines=lines, memo=event.memo or event.type, reference=event.reference,
         source_event=event.source_event, user=user,
     )
+
+
+def reverse_event(key, user=None, date=None, memo=""):
+    """Reverse every entry a document posted. key is the document's number."""
+    entries = JournalEntry.objects.filter(source_event__endswith=f":{key}", reversed_by__isnull=True)
+    return [ledger.reverse(entry, user=user, date=date, memo=memo) for entry in entries]

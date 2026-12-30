@@ -19,6 +19,11 @@ class Material(BilingualNamed):
         COUNT = "count", _("Count needed")
         NONE = "none", _("No stock, not used in 2026")
 
+    class Kind(models.TextChoices):
+        MATERIAL = "material", _("Material")
+        PRODUCT = "product", _("Finished product")
+
+    kind = models.CharField(_("item kind"), max_length=10, choices=Kind.choices, default=Kind.MATERIAL)
     group = models.ForeignKey(ItemGroup, on_delete=models.PROTECT, related_name="materials", verbose_name=_("item group"))
     material_type = models.CharField(_("material type"), max_length=120, blank=True)
     unit = models.ForeignKey(UnitOfMeasure, null=True, blank=True, on_delete=models.PROTECT, related_name="materials",
@@ -34,6 +39,9 @@ class Material(BilingualNamed):
     purchase_price = models.DecimalField(_("purchase price (EGP)"), max_digits=14, decimal_places=4, null=True, blank=True,
                                          validators=[MinValueValidator(0)],
                                          help_text=_("Per unit. Leave empty until it is known."))
+    reorder_level = models.DecimalField(_("reorder level"), max_digits=14, decimal_places=3, null=True, blank=True,
+                                        validators=[MinValueValidator(0)],
+                                        help_text=_("When the stock falls below this quantity, the item appears on the purchasing list."))
     usage = models.CharField(_("usage"), max_length=10, choices=Usage.choices, blank=True)
     reference_stock = models.DecimalField(_("stock in the old Excel"), max_digits=14, decimal_places=3, null=True,
                                           blank=True, help_text=_("Copied from the Excel file, not a physical count."))
