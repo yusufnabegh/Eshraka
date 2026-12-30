@@ -41,10 +41,12 @@ class JournalLineInline(admin.TabularInline):
     autocomplete_fields = ("account",)
 
     def has_add_permission(self, request, obj=None):
-        return not (obj and obj.is_posted) and super().has_add_permission(request, obj)
+        return not (obj and obj.is_posted) and services.manual_entries_allowed() \
+            and super().has_add_permission(request, obj)
 
     def has_change_permission(self, request, obj=None):
-        return not (obj and obj.is_posted) and super().has_change_permission(request, obj)
+        return not (obj and obj.is_posted) and services.manual_entries_allowed() \
+            and super().has_change_permission(request, obj)
 
     def has_delete_permission(self, request, obj=None):
         return not (obj and obj.is_posted) and super().has_delete_permission(request, obj)
@@ -70,6 +72,15 @@ class JournalEntryAdmin(admin.ModelAdmin):
         if obj and obj.is_posted:
             return False
         return super().has_delete_permission(request, obj)
+
+    def has_add_permission(self, request):
+        return super().has_add_permission(request) and services.manual_entries_allowed()
+
+    def has_change_permission(self, request, obj=None):
+        """While manual entries are off, old drafts can be read and deleted, not edited."""
+        if obj is not None and not services.manual_entries_allowed():
+            return False
+        return super().has_change_permission(request, obj)
 
     def get_changeform_initial_data(self, request):
         return {"date": timezone.localdate(), **super().get_changeform_initial_data(request)}
@@ -107,7 +118,7 @@ class JournalEntryAdmin(admin.ModelAdmin):
                 self.message_user(request, f"{entry.number}: {' '.join(exc.messages)}", messages.ERROR)
 
     def has_post_permission(self, request):
-        return request.user.has_perm("ledger.post_journalentry")
+        return request.user.has_perm("ledger.post_journalentry") and services.manual_entries_allowed()
 
     def has_reverse_permission(self, request):
         return request.user.has_perm("ledger.reverse_journalentry")

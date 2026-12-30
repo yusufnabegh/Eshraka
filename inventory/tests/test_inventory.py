@@ -339,6 +339,7 @@ class StockTests(Base, TestCase):
             self.issue(self.mdf, "1")
 
     def test_stock_accounts_refuse_manual_entries(self):
+        CompanySettings.objects.update(allow_manual_entries=True)
         entry = ledger.create_draft(date=self.today, user=self.users["owner"], lines=[
             ledger.Line(Account.objects.get(code="1140"), debit=D(5)), ledger.Line(Account.objects.get(code="1101"), credit=D(5))])
         with self.assertRaisesMessage(ledger.LedgerError, "documents only"):

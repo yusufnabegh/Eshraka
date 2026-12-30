@@ -6,6 +6,7 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.utils import translation
 
+from core.models import CompanySettings
 from ledger import services
 from ledger.chart import load_chart
 from ledger.models import Account, JournalEntry, JournalLine
@@ -23,6 +24,8 @@ class LedgerTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         load_chart()
+        CompanySettings.load()
+        CompanySettings.objects.update(allow_manual_entries=True)   # off at first; see test_manual_switch.py
         User = get_user_model()
         cls.clerk = User.objects.create_user("clerk", password="x")
         cls.accountant = User.objects.create_user("accountant", password="x")
