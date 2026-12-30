@@ -587,3 +587,161 @@ msgid ""
 "Your password is temporary. Please choose your own new password to continue."
 msgstr ""
 "كلمة المرور الحالية مؤقتة. من فضلك اختر كلمة مرور جديدة خاصة بك للمتابعة."
+msgid "Materials"
+msgstr "الخامات"
+
+msgid "material"
+msgstr "خامة"
+
+msgid "materials"
+msgstr "الخامات"
+
+msgid "Used in 2026"
+msgstr "مستخدم في 2026"
+
+msgid "In stock, not used in 2026"
+msgstr "رصيد راكد في 2026"
+
+msgid "Count needed"
+msgstr "يحتاج جرد"
+
+msgid "No stock, not used in 2026"
+msgstr "بدون رصيد أو حركة في 2026"
+
+msgid "material type"
+msgstr "نوع الخامة"
+
+msgid "unit is assumed"
+msgstr "الوحدة مفترضة"
+
+msgid "The old file did not state the unit. Untick once it is confirmed."
+msgstr "الملف القديم لم يذكر الوحدة. أزل العلامة بعد التأكد منها."
+
+msgid "thickness"
+msgstr "التخانة"
+
+msgid "width"
+msgstr "العرض"
+
+msgid "length"
+msgstr "الطول"
+
+msgid "colour code"
+msgstr "كود اللون"
+
+msgid "client in name"
+msgstr "العميل المذكور بالاسم"
+
+msgid "purchase price (EGP)"
+msgstr "سعر الشراء (ج.م)"
+
+msgid "Per unit. Leave empty until it is known."
+msgstr "للوحدة الواحدة. اتركه فارغًا حتى تعرف السعر."
+
+msgid "usage"
+msgstr "الاستخدام"
+
+msgid "stock in the old Excel"
+msgstr "الرصيد في ملف الإكسل"
+
+msgid "Copied from the Excel file, not a physical count."
+msgstr "منقول من ملف الإكسل وليس جردًا فعليًا."
+
+msgid "possible duplicate of"
+msgstr "احتمال تكرار مع"
+
+msgid "to check"
+msgstr "للمراجعة"
+
+msgid "checked"
+msgstr "تمت المراجعة"
+
+msgid "name in the old Excel"
+msgstr "الاسم في ملف الإكسل"
+
+msgid "place in the old Excel"
+msgstr "المكان في ملف الإكسل"
+
+msgid "Can see material prices"
+msgstr "يمكنه رؤية أسعار الخامات"
+
+msgid "Can import materials from Excel"
+msgstr "يمكنه استيراد الخامات من إكسل"
+
+msgid "This is not an Excel (.xlsx) file."
+msgstr "هذا ليس ملف إكسل (.xlsx)."
+
+msgid "This file does not have the layout of the draft materials list."
+msgstr "شكل هذا الملف لا يطابق مسودة قائمة الخامات."
+
+msgid "This file has too many rows."
+msgstr "عدد صفوف الملف أكبر من المسموح."
+
+msgid "This file has no materials."
+msgstr "لا توجد خامات في هذا الملف."
+
+msgid "The same code appears twice in this file."
+msgstr "يوجد كود مكرر في هذا الملف."
+
+msgid "This file has an item group that the system does not know."
+msgstr "يوجد في الملف مجموعة أصناف غير معروفة للنظام."
+
+msgid "Excel file"
+msgstr "ملف إكسل"
+
+msgid "The file is larger than 10 MB."
+msgstr "حجم الملف أكبر من 10 ميجابايت."
+
+msgid "purchase price"
+msgstr "سعر الشراء"
+
+msgid "Missing"
+msgstr "ناقص"
+
+msgid "Entered"
+msgstr "مسجل"
+
+msgid "possible duplicate"
+msgstr "احتمال تكرار"
+
+msgid "Yes"
+msgstr "نعم"
+
+msgid "Price"
+msgstr "السعر"
+
+msgid "Unit and size"
+msgstr "الوحدة والمقاس"
+
+msgid "Checking"
+msgstr "المراجعة"
+
+msgid "From the old Excel"
+msgstr "من ملف الإكسل القديم"
+
+msgid "Mark as checked"
+msgstr "تحديد كمُراجَع"
+
+msgid "Confirm the unit"
+msgstr "تأكيد الوحدة"
+
+#, python-format
+msgid "%(count)d materials updated."
+msgstr "تم تحديث %(count)d خامة."
+
+#, python-format
+msgid "%(new)d materials added, %(prices)d prices filled, %(same)d left as they were."
+msgstr "تمت إضافة %(new)d خامة، وتسجيل %(prices)d سعر، وترك %(same)d كما هي."
+
+#, python-format
+msgid "These prices could not be read: %(codes)s"
+msgstr "تعذرت قراءة هذه الأسعار: %(codes)s"
+
+msgid "Import materials from Excel"
+msgstr "استيراد الخامات من إكسل"
+
+msgid "Choose the draft materials list. New materials are added and empty prices are filled. Nothing already entered is changed."
+msgstr "اختر مسودة قائمة الخامات. تُضاف الخامات الجديدة وتُسجل الأسعار الفارغة فقط، ولا يتغير أي شيء تم إدخاله من قبل."
+
+msgid "Import"
+msgstr "استيراد"

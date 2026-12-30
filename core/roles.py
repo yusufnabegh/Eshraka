@@ -27,14 +27,21 @@ VIEW_FINANCE = [
     "posting.view_accountmapping",
 ]
 
+# Storekeepers check names and units; the price is a separate permission.
+VIEW_MATERIALS = ["materials.view_material"]
+EDIT_MATERIALS = VIEW_MATERIALS + ["materials.add_material", "materials.change_material"]
+MATERIAL_PRICES = ["materials.view_material_price"]
+
 ROLES = {
     "owner": {
         "name": _("Owner / General Manager"),
-        "perms": VIEW_SETUP + VIEW_FINANCE + ["core.view_companysettings", "core.view_auditlog"],
+        "perms": VIEW_SETUP + VIEW_FINANCE + VIEW_MATERIALS + MATERIAL_PRICES + [
+            "core.view_companysettings", "core.view_auditlog",
+        ],
     },
     "accountant": {
         "name": _("Accountant"),
-        "perms": VIEW_SETUP + VIEW_FINANCE + [
+        "perms": VIEW_SETUP + VIEW_FINANCE + EDIT_MATERIALS + MATERIAL_PRICES + [
             "core.view_companysettings",
             "core.add_costcenter", "core.change_costcenter",
             "ledger.add_account", "ledger.change_account",
@@ -47,19 +54,19 @@ ROLES = {
     },
     "purchasing": {
         "name": _("Purchasing officer"),
-        "perms": VIEW_SETUP,
+        "perms": VIEW_SETUP + EDIT_MATERIALS + MATERIAL_PRICES,
     },
     "storekeeper": {
         "name": _("Storekeeper"),
-        "perms": ["core.view_warehouse", "core.view_unitofmeasure", "core.view_itemgroup"],
+        "perms": ["core.view_warehouse", "core.view_unitofmeasure", "core.view_itemgroup"] + EDIT_MATERIALS,
     },
     "factory_manager": {
         "name": _("Factory manager"),
-        "perms": VIEW_SETUP,
+        "perms": VIEW_SETUP + VIEW_MATERIALS + MATERIAL_PRICES,
     },
     "workshop_supervisor": {
         "name": _("Workshop supervisor"),
-        "perms": ["core.view_warehouse", "core.view_unitofmeasure"],
+        "perms": ["core.view_warehouse", "core.view_unitofmeasure"] + VIEW_MATERIALS,
     },
     "sales": {
         "name": _("Sales / Showroom"),
@@ -67,11 +74,13 @@ ROLES = {
     },
     "project_manager": {
         "name": _("Project manager / Designer"),
-        "perms": ["core.view_costcenter", "core.view_warehouse", "core.view_itemgroup", "core.view_unitofmeasure"],
+        "perms": ["core.view_costcenter", "core.view_warehouse", "core.view_itemgroup", "core.view_unitofmeasure"]
+        + VIEW_MATERIALS,
     },
     "system_admin": {
         "name": _("System administrator"),
-        "perms": VIEW_SETUP + EDIT_SETUP + [
+        "perms": VIEW_SETUP + EDIT_SETUP + EDIT_MATERIALS + MATERIAL_PRICES + [
+            "materials.import_material",
             "core.view_companysettings", "core.change_companysettings", "core.view_auditlog",
             "auth.view_user", "auth.add_user", "auth.change_user", "auth.view_group",
             "posting.view_accountmapping", "posting.change_accountmapping",

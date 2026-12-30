@@ -1,0 +1,52 @@
+"""The materials list: everything the factory buys and stores.
+
+This is the item card only. Real stock quantities come later from stock
+movements; `reference_stock` is what the old Excel file said and is never used
+in accounting.
+"""
+
+from django.core.validators import MinValueValidator
+from django.db import models
+from django.utils.translation import gettext_lazy as _
+
+from core.models import BilingualNamed, ItemGroup, UnitOfMeasure
+
+
+class Material(BilingualNamed):
+    class Usage(models.TextChoices):
+        ACTIVE = "active", _("Used in 2026")
+        IDLE = "idle", _("In stock, not used in 2026")
+        COUNT = "count", _("Count needed")
+        NONE = "none", _("No stock, not used in 2026")
+
+    group = models.ForeignKey(ItemGroup, on_delete=models.PROTECT, related_name="materials", verbose_name=_("item group"))
+    material_type = models.CharField(_("material type"), max_length=120, blank=True)
+    unit = models.ForeignKey(UnitOfMeasure, null=True, blank=True, on_delete=models.PROTECT, related_name="materials",
+                             verbose_name=_("unit of measure"))
+    unit_assumed = models.BooleanField(_("unit is assumed"), default=False,
+                                       help_text=_("The old file did not state the unit. Untick once it is confirmed."))
+    # Text, because the old file has values such as 3/4".
+    thickness = models.CharField(_("thickness"), max_length=30, blank=True)
+    width = models.CharField(_("width"), max_length=30, blank=True)
+    length = models.CharField(_("length"), max_length=30, blank=True)
+    color_code = models.CharField(_("colour code"), max_length=40, blank=True)
+    client_name = models.CharField(_("client in name"), max_length=100, blank=True)
+    purchase_price = models.DecimalField(_("purchase price (EGP)"), max_digits=14, decimal_places=4, null=True, blank=True,
+                                         validators=[MinValueValidator(0)],
+                                         help_text=_("Per unit. Leave empty until it is known."))
+    usage = models.CharField(_("usage"), max_length=10, choices=Usage.choices, blank=True)
+    reference_stock = models.DecimalField(_("stock in the old Excel"), max_digits=14, decimal_places=3, null=True,
+                                          blank=True, help_text=_("Copied from the Excel file, not a physical count."))
+    possible_duplicates = models.CharField(_("possible duplicate of"), max_length=200, blank=True)
+    review_note = models.TextField(_("to check"), blank=True)
+    reviewed = models.BooleanField(_("checked"), default=False)
+    original_name = models.CharField(_("name in the old Excel"), max_length=250, blank=True)
+    source = models.CharField(_("place in the old Excel"), max_length=100, blank=True)
+
+    class Meta(BilingualNamed.Meta):
+        verbose_name = _("material")
+        verbose_name_plural = _("materials")
+        permissions = [
+            ("view_material_price", _("Can see material prices")),
+            ("import_material", _("Can import materials from Excel")),
+        ]
