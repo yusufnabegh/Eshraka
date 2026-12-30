@@ -67,3 +67,44 @@ class AuditLogAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+# Users: show (and let the administrator set) "must choose a new password".
+from django.contrib.auth import get_user_model  # noqa: E402
+from django.contrib.auth.admin import UserAdmin as BaseUserAdmin  # noqa: E402
+
+from .models import PasswordStatus  # noqa: E402
+
+
+class PasswordStatusInline(admin.StackedInline):
+    model = PasswordStatus
+    fk_name = "user"
+    can_delete = False
+    fields = ("must_change", "set_by", "changed_at")
+    readonly_fields = ("set_by", "changed_at")
+    extra = 0
+    max_num = 1
+
+
+User = get_user_model()
+admin.site.unregister(User)
+
+
+@admin.register(User)
+class EshrakaUserAdmin(BaseUserAdmin):
+    inlines = (PasswordStatusInline,)
+    list_display = BaseUserAdmin.list_display + ("must_change_password",)
+
+    @admin.display(boolean=True, description=_("must choose a new password at next login"))
+    def must_change_password(self, obj):
+        return PasswordStatus.must_change_for(obj)
+
+    def save_model(self, request, obj, form, change):
+        # Everyone works through these screens, so a new user can sign in straight away.
+        # What they can see and do comes from the role (group) they are given.
+        if not change:
+            obj.is_staff = True
+        super().save_model(request, obj, form, change)
+
+    def get_inlines(self, request, obj):
+        return self.inlines if obj else ()

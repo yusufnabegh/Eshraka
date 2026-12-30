@@ -567,3 +567,23 @@ msgstr "المخازن"
 
 msgid "year"
 msgstr "السنة"
+
+msgid "must choose a new password at next login"
+msgstr "يجب اختيار كلمة مرور جديدة عند الدخول"
+
+msgid "temporary password set by"
+msgstr "كلمة المرور المؤقتة وضعها"
+
+msgid "changed at"
+msgstr "تاريخ التغيير"
+
+msgid "password status"
+msgstr "حالة كلمة المرور"
+
+msgid "password statuses"
+msgstr "حالات كلمات المرور"
+
+msgid ""
+"Your password is temporary. Please choose your own new password to continue."
+msgstr ""
+"كلمة المرور الحالية مؤقتة. من فضلك اختر كلمة مرور جديدة خاصة بك للمتابعة."
