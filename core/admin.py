@@ -17,6 +17,7 @@ class CompanySettingsAdmin(admin.ModelAdmin):
         (_("Sales rules"), {"fields": ("default_deposit_percent", "minimum_margin_percent", "maximum_discount_percent")}),
         (_("Purchasing and stock rules"), {"fields": ("price_tolerance_percent", "receipt_tolerance_percent",
                                                       "match_tolerance_percent", "count_tolerance_percent")}),
+        (_("Accounting rules"), {"fields": ("allow_manual_entries",)}),
     )
 
     def has_add_permission(self, request):

@@ -1556,3 +1556,15 @@ msgstr "حالة السعر"
 
 msgid "Estimate for testing."
 msgstr "سعر تقديري للتجربة."
+
+msgid "allow manual accounting entries"
+msgstr "السماح بالقيود اليدوية"
+
+msgid "Off: entries come only from documents such as receipts and issues. On: the accountant writes an entry and a second person posts it."
+msgstr "مغلق: القيود تأتي من المستندات فقط مثل أذون الاستلام والصرف. مفتوح: يكتب المحاسب القيد ويرحّله شخص آخر."
+
+msgid "Accounting rules"
+msgstr "قواعد الحسابات"
+
+msgid "Manual accounting entries are switched off in Eshraka settings. Entries come from documents only."
+msgstr "القيود اليدوية مغلقة في إعدادات إشراقة. القيود تأتي من المستندات فقط."
