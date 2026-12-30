@@ -764,3 +764,774 @@ msgstr "تفعيل وحدة"
 
 msgid "module switches"
 msgstr "تفعيل الوحدات"
+
+msgid "Waiting for approval"
+msgstr "في انتظار الاعتماد"
+
+msgid "Approved"
+msgstr "معتمد"
+
+msgid "In progress"
+msgstr "قيد التنفيذ"
+
+msgid "Closed"
+msgstr "مغلق"
+
+msgid "Reversed"
+msgstr "معكوس"
+
+msgid "Cancelled"
+msgstr "ملغي"
+
+msgid "notes"
+msgstr "ملاحظات"
+
+msgid "approval note"
+msgstr "ملاحظة الاعتماد"
+
+msgid "approved at"
+msgstr "تاريخ الاعتماد"
+
+msgid "approved by"
+msgstr "اعتمده"
+
+msgid "(new)"
+msgstr "(جديد)"
+
+msgid "%(doc)s is no longer a draft, so it cannot be changed."
+msgstr "%(doc)s لم يعد مسودة، ولا يمكن تعديله."
+
+msgid "%(doc)s is no longer a draft, so it cannot be deleted."
+msgstr "%(doc)s لم يعد مسودة، ولا يمكن حذفه."
+
+msgid "Unknown step."
+msgstr "خطوة غير معروفة."
+
+msgid "This module is switched off."
+msgstr "هذه الوحدة مغلقة حاليًا."
+
+msgid "You do not have permission for this step."
+msgstr "ليس لديك صلاحية لهذه الخطوة."
+
+msgid "You created this document, so another person must do this step."
+msgstr "أنت من أنشأ هذا المستند، ولذلك يجب أن ينفذ هذه الخطوة شخص آخر."
+
+msgid "Write the reason first."
+msgstr "اكتب السبب أولًا."
+
+msgid "Add at least one line first."
+msgstr "أضف سطرًا واحدًا على الأقل أولًا."
+
+msgid "%(doc)s is '%(status)s', so this step is not possible."
+msgstr "حالة %(doc)s هي «%(status)s»، ولذلك لا يمكن تنفيذ هذه الخطوة."
+
+msgid "Purchasing and stock rules"
+msgstr "قواعد المشتريات والمخزون"
+
+msgid "From"
+msgstr "من"
+
+msgid "To"
+msgstr "إلى"
+
+msgid "Reports"
+msgstr "التقارير"
+
+msgid "discount % that needs no owner approval"
+msgstr "نسبة الخصم % التي لا تحتاج اعتماد المالك"
+
+msgid "purchase price increase % allowed without a reason"
+msgstr "نسبة زيادة سعر الشراء % المسموح بها بدون سبب"
+
+msgid "over-receipt % allowed"
+msgstr "نسبة الاستلام الزائد % المسموح بها"
+
+msgid "three-way match tolerance %"
+msgstr "نسبة السماح % في المطابقة الثلاثية"
+
+msgid "count difference % that needs no approval"
+msgstr "نسبة فرق الجرد % التي لا تحتاج اعتماد"
+
+msgid "Project stage"
+msgstr "مرحلة مشروع"
+
+msgid "Job order"
+msgstr "أمر شغل"
+
+msgid "belongs to"
+msgstr "يتبع"
+
+msgid "Document status"
+msgstr "حالة المستند"
+
+msgid "%(doc)s is now: %(status)s."
+msgstr "%(doc)s أصبح: %(status)s."
+
+msgid "Results"
+msgstr "النتائج"
+
+msgid "Account %(acc)s takes entries from documents only, not manual entries."
+msgstr "الحساب %(acc)s يقبل القيود من المستندات فقط، وليس القيود اليدوية."
+
+msgid ""
+"%(num)s came from a document. Reverse the document instead, so that stock "
+"and accounts stay equal."
+msgstr ""
+"القيد %(num)s ناتج عن مستند. اعكس المستند نفسه حتى يظل المخزون مساويًا "
+"للحسابات."
+
+msgid "documents only"
+msgstr "من المستندات فقط"
+
+msgid ""
+"Only documents (receipts, issues, invoices) post to this account; manual "
+"entries are refused."
+msgstr ""
+"المستندات فقط (الاستلام والصرف والفواتير) ترحّل إلى هذا الحساب، والقيود "
+"اليدوية مرفوضة."
+
+msgid "Opening balances"
+msgstr "أرصدة افتتاحية"
+
+msgid "Stock cost corrections"
+msgstr "تسويات تكلفة المخزون"
+
+msgid "Factory supplies used"
+msgstr "مهمات مستهلكة في المصنع"
+
+msgid "Office and showroom supplies used"
+msgstr "مهمات مستهلكة في المكتب والمعرض"
+
+msgid "Stock"
+msgstr "المخزون"
+
+msgid "item kind"
+msgstr "نوع الصنف"
+
+msgid "reorder level"
+msgstr "حد إعادة الطلب"
+
+msgid "Material"
+msgstr "خامة"
+
+msgid "Finished product"
+msgstr "منتج تام"
+
+msgid ""
+"When the stock falls below this quantity, the item appears on the purchasing"
+" list."
+msgstr "عندما يقل الرصيد عن هذه الكمية يظهر الصنف في قائمة المشتريات."
+
+msgid "Stock value"
+msgstr "قيمة المخزون"
+
+msgid "Stock value and accounts do not agree"
+msgstr "قيمة المخزون لا تساوي الحسابات"
+
+msgid "Material issues waiting for your approval"
+msgstr "أذون صرف في انتظار اعتمادك"
+
+msgid "Scrap notes waiting for your approval"
+msgstr "محاضر هالك في انتظار اعتمادك"
+
+msgid "Stock counts waiting for your approval"
+msgstr "محاضر جرد في انتظار اعتمادك"
+
+msgid "Cost corrections waiting for your approval"
+msgstr "تسويات تكلفة في انتظار اعتمادك"
+
+msgid "Goods receipts waiting for prices"
+msgstr "أذون استلام في انتظار الأسعار"
+
+msgid "Opening stock waiting for prices"
+msgstr "أرصدة أول المدة في انتظار الأسعار"
+
+msgid "Offcut returns to receive in the store"
+msgstr "بواقي في انتظار استلام المخزن"
+
+msgid "Items below reorder level"
+msgstr "أصناف أقل من حد إعادة الطلب"
+
+msgid "Items in stock without a price"
+msgstr "أصناف في المخزن بدون سعر"
+
+msgid ""
+"The count sheet has %(n)d items. Write what you counted, then press Finish "
+"the count."
+msgstr ""
+"كشف الجرد به %(n)d صنف. اكتب الكميات التي عددتها ثم اضغط «إنهاء الجرد»."
+
+msgid "The date cannot be in the future."
+msgstr "لا يمكن أن يكون التاريخ في المستقبل."
+
+msgid "Choose the warehouse."
+msgstr "اختر المخزن."
+
+msgid "Choose a different warehouse."
+msgstr "اختر مخزنًا مختلفًا."
+
+msgid ""
+"Scrap notes are for job orders. Damaged stock is corrected with a stock "
+"count."
+msgstr "محاضر الهالك خاصة بأوامر الشغل. التالف داخل المخزن يُصحح بالجرد."
+
+msgid ""
+"%(n)d items have no price on their card, so their cost is 0. They stay on "
+"the 'Stock without a price' report until a cost correction."
+msgstr ""
+"%(n)d صنف ليس له سعر في كارت الصنف، ولذلك تكلفته صفر. سيظل في تقرير «مخزون "
+"بدون سعر» حتى تتم تسوية التكلفة."
+
+msgid "%(doc)s needs approval first: %(why)s"
+msgstr "%(doc)s يحتاج اعتمادًا أولًا: %(why)s"
+
+msgid "%(doc)s has differences that need approval."
+msgstr "%(doc)s به فروق تحتاج اعتمادًا."
+
+msgid "Differences of this size are approved by the owner."
+msgstr "الفروق بهذا الحجم يعتمدها المالك."
+
+msgid "%(wh)s does not hold stock."
+msgstr "%(wh)s لا يحمل رصيد مخزون."
+
+msgid ""
+"Not enough stock of %(item)s in %(wh)s: %(have)s on hand, %(want)s asked."
+msgstr "رصيد %(item)s في %(wh)s لا يكفي: المتاح %(have)s والمطلوب %(want)s."
+
+msgid ""
+"%(cc)s has only %(have)s of %(item)s not yet accounted for; %(want)s asked."
+msgstr "المتبقي على %(cc)s هو %(have)s فقط من %(item)s، والمطلوب %(want)s."
+
+msgid "Choose the job order, project or cost centre."
+msgstr "اختر أمر الشغل أو المشروع أو مركز التكلفة."
+
+msgid "Offcuts go to the scrap and offcuts warehouse."
+msgstr "البواقي تدخل مخزن الهالك والبواقي."
+
+msgid ""
+"Offcuts come back from a job order. Use a return to store for projects and "
+"cost centres."
+msgstr ""
+"البواقي ترجع من أمر شغل. للمشروعات ومراكز التكلفة استخدم «مرتجع للمخزن»."
+
+msgid "Press Prepare the count sheet first."
+msgstr "اضغط «تجهيز كشف الجرد» أولًا."
+
+msgid "%(cc)s is closed."
+msgstr "%(cc)s مغلق."
+
+msgid "%(item)s: the quantity must be more than zero."
+msgstr "%(item)s: يجب أن تكون الكمية أكبر من صفر."
+
+msgid "%(item)s is not active."
+msgstr "%(item)s غير نشط."
+
+msgid "%(item)s: enter the cost per unit (0 if it is not known yet)."
+msgstr "%(item)s: اكتب تكلفة الوحدة (صفر إذا لم تكن معروفة بعد)."
+
+msgid "%(item)s: write the piece size."
+msgstr "%(item)s: اكتب مقاس القطعة."
+
+msgid "%(item)s: choose the scrap reason."
+msgstr "%(item)s: اختر سبب الهالك."
+
+msgid ""
+"%(doc)s cannot be reversed: %(item)s has already been used. %(have)s is "
+"left."
+msgstr "لا يمكن عكس %(doc)s: تم استخدام %(item)s بالفعل. المتبقي %(have)s."
+
+msgid ""
+"%(doc)s cannot be reversed: the average cost of %(item)s has changed since. "
+"Use a cost correction or a stock count instead."
+msgstr ""
+"لا يمكن عكس %(doc)s: تغير متوسط تكلفة %(item)s بعده. استخدم تسوية تكلفة أو "
+"جردًا بدلًا من ذلك."
+
+msgid ""
+"%(doc)s cannot be reversed: part of %(item)s was already returned, scrapped "
+"or used. Reverse those documents first."
+msgstr ""
+"لا يمكن عكس %(doc)s: جزء من %(item)s تم إرجاعه أو إهلاكه أو استخدامه. اعكس "
+"تلك المستندات أولًا."
+
+msgid "%(item)s has not been counted yet."
+msgstr "لم يتم عد %(item)s بعد."
+
+msgid ""
+"%(item)s moved after the count sheet was prepared. Prepare the sheet again "
+"and recount it."
+msgstr "تحرك %(item)s بعد تجهيز كشف الجرد. جهز الكشف مرة أخرى وأعد عد الصنف."
+
+msgid "Differences above %(p)s%%: %(codes)s"
+msgstr "فروق أكبر من %(p)s%%: %(codes)s"
+
+msgid "%(item)s has no stock in %(wh)s."
+msgstr "ليس لـ %(item)s رصيد في %(wh)s."
+
+msgid "Reverse"
+msgstr "عكس المستند"
+
+msgid "Send back"
+msgstr "إرجاع للتعديل"
+
+msgid "Post"
+msgstr "ترحيل"
+
+msgid "Approve and post"
+msgstr "اعتماد وترحيل"
+
+msgid "Prepare the count sheet"
+msgstr "تجهيز كشف الجرد"
+
+msgid "Finish the count"
+msgstr "إنهاء الجرد"
+
+msgid "Approve the differences"
+msgstr "اعتماد الفروق"
+
+msgid "Fill missing prices from the item cards"
+msgstr "ملء الأسعار الناقصة من كارت الصنف"
+
+msgid "Send for approval"
+msgstr "إرسال للاعتماد"
+
+msgid "quantity"
+msgstr "الكمية"
+
+msgid "unit"
+msgstr "الوحدة"
+
+msgid "average cost"
+msgstr "متوسط التكلفة"
+
+msgid "value"
+msgstr "القيمة"
+
+msgid "total value"
+msgstr "إجمالي القيمة"
+
+msgid "quantity in the system"
+msgstr "الكمية في النظام"
+
+msgid "difference"
+msgstr "الفرق"
+
+msgid "difference value"
+msgstr "قيمة الفرق"
+
+msgid "net difference value"
+msgstr "صافي قيمة الفروق"
+
+msgid "Fill from Excel"
+msgstr "ملء من إكسل"
+
+msgid "%(n)d lines loaded from the file."
+msgstr "تم تحميل %(n)d سطر من الملف."
+
+msgid "The file is too large."
+msgstr "الملف كبير جدًا."
+
+msgid ""
+"The file needs the columns Code and Quantity. Download the sheet from this "
+"screen first."
+msgstr ""
+"يجب أن يحتوي الملف على عمودي الكود والكمية. حمّل الكشف من هذه الشاشة أولًا."
+
+msgid "The file has no quantities."
+msgstr "لا توجد كميات في الملف."
+
+msgid "Nothing was loaded. %(problems)s"
+msgstr "لم يتم تحميل شيء. %(problems)s"
+
+msgid "Nothing was loaded. These items are not on this count sheet: %(codes)s"
+msgstr "لم يتم تحميل شيء. هذه الأصناف ليست في كشف الجرد: %(codes)s"
+
+msgid "row %(row)d: unknown code %(code)s"
+msgstr "صف %(row)d: كود غير معروف %(code)s"
+
+msgid "row %(row)d: the number cannot be read"
+msgstr "صف %(row)d: الرقم غير مقروء"
+
+msgid "row %(row)d: %(code)s is repeated"
+msgstr "صف %(row)d: %(code)s مكرر"
+
+msgid "Inventory"
+msgstr "المخازن"
+
+msgid "Stock on hand"
+msgstr "الرصيد الحالي"
+
+msgid "Stock card: every movement"
+msgstr "كارت الصنف: كل الحركات"
+
+msgid "Material used by job, project and cost centre"
+msgstr "الخامات المستخدمة لكل أمر شغل ومشروع ومركز تكلفة"
+
+msgid "Scrap by reason"
+msgstr "الهالك حسب السبب"
+
+msgid "Stock that is not moving"
+msgstr "مخزون راكد"
+
+msgid "Stock without a price"
+msgstr "مخزون بدون سعر"
+
+msgid "Stock value compared with the accounts"
+msgstr "مطابقة قيمة المخزون مع الحسابات"
+
+msgid "item"
+msgstr "الصنف"
+
+msgid "document"
+msgstr "المستند"
+
+msgid "job order, project or cost centre"
+msgstr "أمر الشغل أو المشروع أو مركز التكلفة"
+
+msgid "balance after"
+msgstr "الرصيد بعد الحركة"
+
+msgid "issued"
+msgstr "المنصرف"
+
+msgid "returned"
+msgstr "المرتجع"
+
+msgid "offcuts"
+msgstr "البواقي"
+
+msgid "scrap"
+msgstr "الهالك"
+
+msgid "Shows the latest 5,000 movements."
+msgstr "يعرض آخر 5,000 حركة."
+
+msgid ""
+"Material issued from these items costs nothing until a cost correction gives"
+" them a price."
+msgstr "الخامات المنصرفة من هذه الأصناف تكلفتها صفر حتى تتم تسوية تكلفتها."
+
+msgid "The difference must always be zero."
+msgstr "يجب أن يكون الفرق صفرًا دائمًا."
+
+msgid "on hand"
+msgstr "الرصيد المتاح"
+
+msgid "shortage"
+msgstr "النقص"
+
+msgid "scrap reason"
+msgstr "سبب الهالك"
+
+msgid "No issue since"
+msgstr "لم يُصرف منذ"
+
+msgid "stock value"
+msgstr "قيمة المخزون"
+
+msgid "account balance"
+msgstr "رصيد الحساب"
+
+msgid "net cost, scrap included"
+msgstr "صافي التكلفة شامل الهالك"
+
+msgid "stock balance"
+msgstr "رصيد مخزون"
+
+msgid "stock balances"
+msgstr "أرصدة المخزون"
+
+msgid "value after"
+msgstr "القيمة بعد الحركة"
+
+msgid "supplier"
+msgstr "المورد"
+
+msgid "paper document number"
+msgstr "رقم المستند الورقي"
+
+msgid "reason"
+msgstr "السبب"
+
+msgid "this is the missing price of opening stock"
+msgstr "هذا هو السعر الناقص لرصيد أول المدة"
+
+msgid "stock document"
+msgstr "مستند مخزني"
+
+msgid "stock documents"
+msgstr "المستندات المخزنية"
+
+msgid "Cutting error"
+msgstr "خطأ في القص"
+
+msgid "Material defect"
+msgstr "عيب في الخامة"
+
+msgid "Design change"
+msgstr "تغيير في التصميم"
+
+msgid "Normal cutting waste"
+msgstr "هالك قص طبيعي"
+
+msgid "cost per unit (EGP)"
+msgstr "تكلفة الوحدة (جنيه)"
+
+msgid "piece size"
+msgstr "مقاس القطعة"
+
+msgid "grade"
+msgstr "الدرجة"
+
+msgid "line"
+msgstr "سطر"
+
+msgid "lines"
+msgstr "السطور"
+
+msgid "opening stock"
+msgstr "رصيد أول المدة"
+
+msgid "1. Opening stock"
+msgstr "١. رصيد أول المدة"
+
+msgid "goods receipt"
+msgstr "إذن استلام"
+
+msgid "2. Goods receipts"
+msgstr "٢. أذون الاستلام"
+
+msgid "material issue"
+msgstr "إذن صرف"
+
+msgid "3. Material issues"
+msgstr "٣. أذون الصرف"
+
+msgid "return to store"
+msgstr "مرتجع للمخزن"
+
+msgid "4. Returns to store"
+msgstr "٤. المرتجع للمخزن"
+
+msgid "offcut return"
+msgstr "إرجاع بواقي"
+
+msgid "5. Offcut returns"
+msgstr "٥. إرجاع البواقي"
+
+msgid "scrap note"
+msgstr "محضر هالك"
+
+msgid "6. Scrap notes"
+msgstr "٦. محاضر الهالك"
+
+msgid "transfer"
+msgstr "تحويل"
+
+msgid "7. Transfers"
+msgstr "٧. التحويلات"
+
+msgid "cost correction"
+msgstr "تسوية تكلفة"
+
+msgid "9. Cost corrections"
+msgstr "٩. تسويات التكلفة"
+
+msgid "what to count"
+msgstr "ما سيتم جرده"
+
+msgid "number of top items"
+msgstr "عدد الأصناف الأعلى قيمة"
+
+msgid "stock count"
+msgstr "محضر جرد"
+
+msgid "8. Stock counts"
+msgstr "٨. الجرد"
+
+msgid "counted quantity"
+msgstr "الكمية المعدودة"
+
+msgid "comment"
+msgstr "تعليق"
+
+msgid "counted item"
+msgstr "صنف معدود"
+
+msgid "counted items"
+msgstr "الأصناف المعدودة"
+
+msgid "Stock history cannot be changed. Reverse the document instead."
+msgstr "لا يمكن تعديل حركات المخزون. اعكس المستند بدلًا من ذلك."
+
+msgid "Issued"
+msgstr "منصرف"
+
+msgid "Returned to store"
+msgstr "مرتجع للمخزن"
+
+msgid "Kept as offcuts"
+msgstr "محفوظ كبواقي"
+
+msgid "Scrapped"
+msgstr "هالك"
+
+msgid "Used in finished pieces"
+msgstr "مستخدم في القطع التامة"
+
+msgid "Opening stock"
+msgstr "رصيد أول المدة"
+
+msgid "Goods receipt"
+msgstr "إذن استلام"
+
+msgid "Material issue"
+msgstr "إذن صرف"
+
+msgid "Return to store"
+msgstr "مرتجع للمخزن"
+
+msgid "Offcut return"
+msgstr "إرجاع بواقي"
+
+msgid "Scrap note"
+msgstr "محضر هالك"
+
+msgid "Transfer"
+msgstr "تحويل"
+
+msgid "Cost correction"
+msgstr "تسوية تكلفة"
+
+msgid "to warehouse"
+msgstr "إلى مخزن"
+
+msgid ""
+"Tick when the item was loaded as opening stock without a price. The value "
+"then goes to opening balances and does not count as a gain."
+msgstr ""
+"ضع علامة إذا دخل الصنف كرصيد أول المدة بدون سعر. تذهب القيمة إلى الأرصدة "
+"الافتتاحية ولا تُحسب ربحًا."
+
+msgid "For example 120 x 60 cm"
+msgstr "مثال: 120 × 60 سم"
+
+msgid "Top items by value (monthly)"
+msgstr "الأصناف الأعلى قيمة (شهري)"
+
+msgid "Everything in the warehouse"
+msgstr "كل ما في المخزن"
+
+msgid "Only the items I add"
+msgstr "الأصناف التي أضيفها فقط"
+
+msgid "Can see stock values and costs"
+msgstr "يمكنه رؤية قيم المخزون والتكاليف"
+
+msgid "Can reverse stock documents"
+msgstr "يمكنه عكس المستندات المخزنية"
+
+msgid "Can post opening stock"
+msgstr "يمكنه ترحيل رصيد أول المدة"
+
+msgid "Can price and post goods receipts"
+msgstr "يمكنه تسعير وترحيل أذون الاستلام"
+
+msgid "Can post material issues"
+msgstr "يمكنه ترحيل أذون الصرف"
+
+msgid "Can approve material issues over the plan"
+msgstr "يمكنه اعتماد الصرف الزائد عن الخطة"
+
+msgid "Can post returns to store"
+msgstr "يمكنه ترحيل المرتجع للمخزن"
+
+msgid "Can post offcut returns"
+msgstr "يمكنه ترحيل إرجاع البواقي"
+
+msgid "Can approve and post scrap notes"
+msgstr "يمكنه اعتماد وترحيل محاضر الهالك"
+
+msgid "Can post transfers"
+msgstr "يمكنه ترحيل التحويلات"
+
+msgid "Can approve and post cost corrections"
+msgstr "يمكنه اعتماد وترحيل تسويات التكلفة"
+
+msgid "Can finish a stock count"
+msgstr "يمكنه إنهاء الجرد"
+
+msgid "Can approve count differences"
+msgstr "يمكنه اعتماد فروق الجرد"
+
+msgid "Can approve large count differences"
+msgstr "يمكنه اعتماد فروق الجرد الكبيرة"
+
+msgid "A: clean"
+msgstr "A: سليمة"
+
+msgid "B: small marks"
+msgstr "B: علامات بسيطة"
+
+msgid "C: hidden parts only"
+msgstr "C: للأجزاء المخفية فقط"
+
+msgid "Show"
+msgstr "عرض"
+
+msgid "Download Excel"
+msgstr "تحميل إكسل"
+
+msgid "Nothing to show."
+msgstr "لا توجد بيانات للعرض."
+
+msgid "Total"
+msgstr "الإجمالي"
+
+msgid "Open the reports"
+msgstr "افتح التقارير"
+
+msgid "Needs action"
+msgstr "يحتاج إجراء"
+
+msgid "Nothing is waiting for you."
+msgstr "لا يوجد شيء في انتظارك."
+
+msgid "Print"
+msgstr "طباعة"
+
+msgid "Prepared by"
+msgstr "أعده"
+
+msgid "Received by"
+msgstr "استلمه"
+
+msgid "Approved by"
+msgstr "اعتمده"
+
+msgid "Reason"
+msgstr "السبب"
+
+msgid "There are no reports for your role yet."
+msgstr "لا توجد تقارير لدورك حتى الآن."
+
+msgid "Download the sheet"
+msgstr "حمّل الكشف"
+
+msgid ""
+"Write the quantities in Excel and save the file. Leave the quantity empty "
+"for items you skip."
+msgstr ""
+"اكتب الكميات في إكسل واحفظ الملف. اترك الكمية فارغة للأصناف التي لن تكتبها."
+
+msgid ""
+"Choose the file here and load it. If one row is wrong, nothing is loaded."
+msgstr "اختر الملف هنا وحمّله. إذا كان صف واحد خطأ فلن يتم تحميل شيء."
+
+msgid "Load the file"
+msgstr "تحميل الملف"
+
+msgid ""
+"This document has many lines, so they are filled from Excel instead of on "
+"the screen."
+msgstr "هذا المستند به سطور كثيرة، ولذلك تُملأ من إكسل وليس من الشاشة."

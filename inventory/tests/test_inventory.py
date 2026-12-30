@@ -14,6 +14,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.db import IntegrityError, connection, transaction
 from django.test import TestCase, TransactionTestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone, translation
 from openpyxl import Workbook, load_workbook
@@ -600,6 +601,19 @@ class ScreenTests(Base, TestCase):
         self.assertNotContains(page, "quantity in the system")
         self.assertNotContains(page, "<p>37</p>")
 
+    def test_approver_sees_the_value_before_approving(self):
+        self.receive(self.mdf, "10", "1100")
+        self.issue(self.mdf, "4")
+        doc = self.doc(ScrapNote, (self.mdf, "1.5", {"scrap_reason": "cutting"}), cost_center=self.job)
+        self.do(doc, "submit")
+        self.login("factory_manager")
+        self.client.cookies["django_language"] = "ar"
+        page = self.client.get(reverse("admin:inventory_scrapnote_change", args=[doc.pk]))
+        self.assertContains(page, "≈ 1,650.00")
+        self.assertContains(page, ">1.5<")   # the decimal mark is a point in Arabic too
+        self.do(doc, "approve", by="factory_manager")
+        self.assertEqual(doc.total_value, D("1650"))
+
     def test_forbidden_reports(self):
         self.login("storekeeper")
         self.assertEqual(self.client.get(reverse("report", args=["stock-vs-ledger"])).status_code, 403)
@@ -646,3 +660,25 @@ class TwoPeopleAtOnceTests(Base, TransactionTestCase):
         self.assertEqual(results.count("ok"), 2)
         self.assertEqual(self.stock(self.mdf), (D("2"), D("200")))
         self.assertAgrees()
+
+
+class LongDocumentTests(Base, TestCase):
+    def test_long_count_opens_quickly_and_is_filled_from_excel(self):
+        self.prepare()
+        group = self.mdf.group
+        items = Material.objects.bulk_create([Material(code=f"X{i:04d}", name_ar="صنف", group=group) for i in range(150)])
+        StockBalance.objects.bulk_create([StockBalance(item=i, warehouse=self.raw, quantity=1) for i in items])
+        doc = StockCount.objects.create(created_by=self.users["storekeeper"], warehouse=self.raw, scope="all", date=self.today)
+        self.do(doc, "prepare")
+        self.client.force_login(self.users["storekeeper"])
+        url = reverse("admin:inventory_stockcount_change", args=[doc.pk])
+        with CaptureQueriesContext(connection) as queries:
+            page = self.client.get(url)
+        self.assertLess(len(queries), 100)   # not one query per line
+        self.assertNotContains(page, 'name="lines-0-counted"')
+        self.assertContains(page, "/sheet/")
+        # Saving the screen keeps the lines, and the finish button still works.
+        self.client.post(url, {"date": self.today.isoformat(), "warehouse": self.raw.pk, "scope": "all", "top_items": 50,
+                               "notes": "x", "_step-finish": "x"})
+        doc.refresh_from_db()
+        self.assertEqual((doc.notes, doc.status, doc.lines.count()), ("x", "draft", 150))

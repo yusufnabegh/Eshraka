@@ -225,6 +225,19 @@ def move_status(doc, user):
     move(doc, Status.POSTED, user, stamp="posted")
 
 
+def estimate(line):
+    """What a line is worth now, for the person who approves it before it posts."""
+    doc = line.document
+    if doc.type == Type.SCRAP:
+        have, value = at_cost_object(doc.cost_center, line.item)
+    else:
+        b = StockBalance.objects.filter(item=line.item, warehouse=doc.warehouse).first()
+        have, value = (b.quantity, b.value) if b else (ZERO, ZERO)
+    if doc.type == Type.REVALUE:
+        return money(have * (line.unit_cost or 0)) - value
+    return money(value * line.quantity / have) if have else ZERO
+
+
 # Workflow steps -------------------------------------------------------------
 
 def post_step(doc, user, reason):

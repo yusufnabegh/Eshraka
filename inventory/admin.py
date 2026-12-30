@@ -6,11 +6,12 @@ from django.shortcuts import get_object_or_404, render
 from django.urls import path, reverse
 from django.utils.translation import gettext_lazy as _
 
+from core.documents import Status
 from core.document_admin import DocumentAdmin, HidesCosts, LinesInline, plain, quantity
 from features.registry import ModuleGatedAdmin
 from materials.models import Material
 
-from . import sheets
+from . import services, sheets
 from .models import (CostCorrection, CountLine, GoodsReceipt, MaterialIssue, MaterialReturn, OffcutReturn, OpeningStock,
                      ScrapNote, StockBalance, StockCount, StockLine, StockTransfer)
 
@@ -60,15 +61,29 @@ class StockBalanceAdmin(HidesCosts, ModuleGatedAdmin, admin.ModelAdmin):
 class StockLinesInline(LinesInline):
     model = StockLine
     autocomplete_fields = ("item",)
-    readonly_fields = ("line_value", "unit")
+    readonly_fields = ("line_value", "unit", "quantity_shown")
     cost_fields = ("unit_cost", "line_value")
 
     def get_queryset(self, request):
-        return super().get_queryset(request).select_related("item__unit")
+        return super().get_queryset(request).select_related("item__unit", "document__cost_center", "document__warehouse")
 
     @admin.display(description=_("value"))
     def line_value(self, obj):
-        return plain(obj.value) if obj and obj.pk else ""
+        if not obj or not obj.pk:
+            return ""
+        if obj.document.status == Status.SUBMITTED:
+            return "≈ " + plain(services.estimate(obj))
+        return plain(obj.value)
+
+    def get_fields(self, request, obj=None):
+        fields = super().get_fields(request, obj)
+        if self._editable(request, obj):
+            return fields
+        return tuple({"quantity": "quantity_shown"}.get(f, f) for f in fields)   # 1.5, not 1.5000
+
+    @admin.display(description=_("quantity"))
+    def quantity_shown(self, obj):
+        return quantity(obj.quantity)
 
     @admin.display(description=_("unit"))
     def unit(self, obj):
@@ -162,7 +177,9 @@ class StoreAdmin(DocumentAdmin):
 
     @admin.display(description=_("total value"), ordering="total_value")
     def value_shown(self, obj):
-        return plain(obj.total_value)
+        if obj.status == Status.SUBMITTED:
+            return "≈ " + plain(sum(services.estimate(line) for line in obj.lines.select_related("item", "document")))
+        return plain(obj.total_value) if obj.status in (Status.POSTED, Status.REVERSED) else ""
 
     def get_form(self, request, obj=None, change=False, **kwargs):
         """These are required on this screen even though the table allows blanks."""

@@ -11,6 +11,7 @@
     {% if print_url %}<a class="button" href="{{ print_url }}" target="_blank">{% translate "Print" %}</a>{% endif %}
   </span>
 </div>
+{% if long_document %}<p class="help">{% translate "This document has many lines, so they are filled from Excel instead of on the screen." %}</p>{% endif %}
 {% if other_steps %}
 <div class="doc-steps">
   {% for step in other_steps %}

@@ -110,7 +110,7 @@ class MaterialsTests(TestCase):
             self.assertNotContains(response, "4,321")
             self.assertNotContains(response, "purchase_price")
             self.assertNotContains(response, "field-price")
-        self.client.post(change, {"code": "T-1", "name_ar": "خامة مصححة", "group": m.group_id, "active": "on",
+        self.client.post(change, {"kind": "material", "code": "T-1", "name_ar": "خامة مصححة", "group": m.group_id, "active": "on",
                                   "purchase_price": "1"})
         m.refresh_from_db()
         self.assertEqual((m.name_ar, m.purchase_price), ("خامة مصححة", 4321))

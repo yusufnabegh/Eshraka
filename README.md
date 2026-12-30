@@ -14,6 +14,7 @@ ledger/      chart of accounts, journal entries, accounting months (the ONLY mod
 materials/   materials list (item cards) and the Excel import, which works on Test only
 posting/     finance posting layer: turns business events into balanced journal entries
   rules/     one file per business area: purchasing, stock, manufacturing, sales, projects, subcontracting
+inventory/   stock documents (opening, receipts, issues, returns, offcuts, scrap, transfers, counts), stock reports
 locale/ar/   Arabic translations
 docker/      start-up and daily backup scripts
 ```
@@ -26,6 +27,19 @@ Rules that protect the money (all covered by automatic tests):
 - The person who creates a manual entry cannot post it; a second person must.
 - The same business event is never posted twice.
 - Every change to settings, lists, accounts and entries is written to a permanent audit log.
+
+### Documents and workflow
+
+Every business document inherits `core/documents.py` and moves only through the steps its module registers with
+`core/workflow.py` (who may do it, from which status, and whether a second person is required). Screens use
+`core/document_admin.py`, reports `core/reports.py`, and the home screen list `core/home.py`. A new module adds its own
+steps, reports and alerts the same way and does not change the existing ones.
+
+- Job orders, projects and project stages are rows in `CostCenter`, so every cost lands on one of them.
+- Only `inventory/services.py` changes stock. Stock value always equals the stock accounts (report *Stock value compared
+  with the accounts*).
+- `inventory/hooks.py` lets a later module ask for approval of an issue or scrap note without changing inventory.
+- `core/tests/test_translations.py` fails when a new text has no Arabic translation.
 
 ### Finance posting layer
 

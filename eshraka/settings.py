@@ -98,6 +98,7 @@ LANGUAGES = [("ar", _("Arabic")), ("en", _("English"))]
 LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = "Africa/Cairo"
 USE_I18N = True
+FORMAT_MODULE_PATH = ["eshraka.formats"]
 USE_TZ = True
 
 STATIC_URL = "static/"

@@ -1,8 +1,10 @@
 """Screens for documents. Every document screen works the same way: fill in the
 form, then press one of the workflow buttons at the bottom."""
 
+from django import forms
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import models
 from django.http import HttpResponseNotAllowed, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
 from django.urls import path, reverse
@@ -45,12 +47,19 @@ class LinesInline(HidesCosts, admin.TabularInline):
     """Lines follow their document: editable while it is a draft, read-only after."""
 
     extra = 1
+    # Longer documents show their lines read-only and are filled from Excel:
+    # a screen with a thousand search boxes takes a minute to open.
+    MOST_EDITABLE_LINES = 100
 
     def get_fields(self, request, obj=None):
         return self.without_costs(request, super().get_fields(request, obj))
 
     def _editable(self, request, obj):
-        return obj is None or obj.status == Status.DRAFT
+        if obj is None:
+            return True
+        if not hasattr(obj, "_line_count"):
+            obj._line_count = self.model._base_manager.filter(document=obj).count()
+        return obj.status == Status.DRAFT and obj._line_count <= self.MOST_EDITABLE_LINES
 
     def has_view_permission(self, request, obj=None):
         return True
@@ -67,6 +76,7 @@ class LinesInline(HidesCosts, admin.TabularInline):
 
 class DocumentAdmin(HidesCosts, ModuleGatedAdmin, admin.ModelAdmin):
     change_form_template = "admin/document_change_form.html"
+    formfield_overrides = {models.TextField: {"widget": forms.Textarea(attrs={"rows": 2, "cols": 60})}}
     date_hierarchy = "date"
     list_per_page = 50
     search_fields = ("number", "notes")
@@ -110,6 +120,16 @@ class DocumentAdmin(HidesCosts, ModuleGatedAdmin, admin.ModelAdmin):
             obj.created_by = request.user
         super().save_model(request, obj, form, change)
 
+    def is_long(self, obj):
+        return bool(obj and obj.is_draft and hasattr(obj, "lines")
+                    and obj.lines.count() > LinesInline.MOST_EDITABLE_LINES)
+
+    def get_inline_instances(self, request, obj=None):
+        # Lines of a long document come from Excel, so saving the screen leaves them alone.
+        if request.method == "POST" and self.is_long(obj):
+            return []
+        return super().get_inline_instances(request, obj)
+
     # Workflow buttons ------------------------------------------------------
 
     def get_urls(self):
@@ -130,7 +150,8 @@ class DocumentAdmin(HidesCosts, ModuleGatedAdmin, admin.ModelAdmin):
             in_form = [s for s in steps if editable and not s.needs_reason]
             outside = [s for s in steps if s not in in_form]
         context = {"form_steps": [s for s in in_form if not s.needs_reason], "other_steps": outside,
-                   "document": obj, "show_save_and_add_another": False,
+                   "document": obj, "long_document": self.is_long(obj),
+                   "show_save_and_add_another": False,
                    "print_url": reverse(f"admin:{self.opts.app_label}_{self.opts.model_name}_print", args=[obj.pk])
                    if obj else None}
         return super().changeform_view(request, object_id, form_url, {**context, **(extra_context or {})})
