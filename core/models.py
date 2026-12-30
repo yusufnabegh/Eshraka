@@ -46,6 +46,10 @@ class CompanySettings(models.Model):
         _("three-way match tolerance %"), max_digits=5, decimal_places=2, default=Decimal("1.00"))
     count_tolerance_percent = models.DecimalField(
         _("count difference % that needs no approval"), max_digits=5, decimal_places=2, default=Decimal("2.00"))
+    allow_manual_entries = models.BooleanField(
+        _("allow manual accounting entries"), default=False,
+        help_text=_("Off: entries come only from documents such as receipts and issues. "
+                    "On: the accountant writes an entry and a second person posts it."))
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

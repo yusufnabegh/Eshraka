@@ -5,6 +5,7 @@ from decimal import Decimal
 from django.test import TestCase
 from django.urls import reverse
 
+from core.models import CompanySettings
 from inventory.models import StockBalance
 from ledger import services as ledger
 from ledger.models import Account, JournalEntry, JournalLine
@@ -16,6 +17,7 @@ from .test_inventory import Base
 class StaffUseTests(Base, TestCase):
     def setUp(self):
         self.prepare()
+        CompanySettings.objects.update(allow_manual_entries=True)
 
     def test_costs_cannot_be_guessed_with_a_filter_in_the_address(self):
         StockBalance.objects.create(item=self.mdf, warehouse=self.raw, quantity=10, value=1000)

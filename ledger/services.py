@@ -66,9 +66,23 @@ def validate_lines(lines):
     return total_debit
 
 
+def manual_entries_allowed():
+    from core.models import CompanySettings
+
+    return CompanySettings.load().allow_manual_entries
+
+
+def ensure_manual_allowed():
+    """Entries from documents, and reversals, never pass through here."""
+    if not manual_entries_allowed():
+        raise LedgerError(_("Manual accounting entries are switched off in Eshraka settings. "
+                            "Entries come from documents only."))
+
+
 @transaction.atomic
 def create_draft(*, date, lines, memo="", reference="", user=None):
     """A manual entry starts as a draft; a second person posts it."""
+    ensure_manual_allowed()
     entry = JournalEntry.objects.create(date=date, memo=memo, reference=reference,
                                         source=JournalEntry.Source.MANUAL, created_by=user)
     for line in lines:
@@ -85,6 +99,7 @@ def post(entry: JournalEntry, user=None):
     if entry.is_posted:
         raise LedgerError(_("This entry is already posted."))
     if entry.source == JournalEntry.Source.MANUAL:
+        ensure_manual_allowed()
         if user is None:
             raise LedgerError(_("A manual entry must be posted by a user."))
         if entry.created_by_id and entry.created_by_id == user.pk:
