@@ -4,6 +4,7 @@ from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect, render
 from django.urls import path, reverse
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
 from .importer import ImportProblem, import_materials
@@ -40,11 +41,13 @@ class MissingPriceFilter(admin.SimpleListFilter):
     parameter_name = "price"
 
     def lookups(self, request, model_admin):
-        return [("missing", _("Missing")), ("entered", _("Entered"))]
+        return [("missing", _("Missing")), ("estimated", _("Estimated")), ("entered", _("Entered"))]
 
     def queryset(self, request, queryset):
-        if self.value() in ("missing", "entered"):
-            return queryset.filter(purchase_price__isnull=self.value() == "missing")
+        if self.value() == "missing":
+            return queryset.filter(purchase_price__isnull=True)
+        if self.value() in ("estimated", "entered"):
+            return queryset.filter(purchase_price__isnull=False, price_estimated=self.value() == "estimated")
         return queryset
 
 
@@ -65,7 +68,7 @@ class MaterialAdmin(admin.ModelAdmin):
     list_per_page = 50
     search_fields = ("code", "name_ar", "name_en", "color_code", "original_name")
     list_select_related = ("group", "unit")
-    readonly_fields = ("old_stock", "original_name", "source")
+    readonly_fields = ("price_status", "old_stock", "original_name", "source")
     actions = ("mark_checked", "confirm_unit")
 
     @admin.display(description=_("stock in the old Excel"), ordering="reference_stock")
@@ -74,13 +77,25 @@ class MaterialAdmin(admin.ModelAdmin):
 
     @admin.display(description=_("purchase price (EGP)"), ordering="purchase_price")
     def price(self, obj):
-        return plain(obj.purchase_price)
+        text = plain(obj.purchase_price)
+        return format_html("{} ({})", text, _("estimate")) if text and obj.price_estimated else text
+
+    @admin.display(description=_("price status"))
+    def price_status(self, obj):
+        if obj.pk is None or obj.purchase_price is None:
+            return None
+        return format_html("{} {}", _("Estimate for testing."), obj.price_basis) if obj.price_estimated else _("Entered")
+
+    def save_model(self, request, obj, form, change):
+        if "purchase_price" in form.changed_data:  # a person typed it, so it is no longer an estimate
+            obj.price_estimated, obj.price_basis = False, ""
+        super().save_model(request, obj, form, change)
 
     def sees_price(self, request):
         return request.user.has_perm("materials.view_material_price")
 
     def lookup_allowed(self, lookup, value, request):
-        if "purchase_price" in lookup.split("__") and not self.sees_price(request):
+        if {"purchase_price", "price_estimated", "price_basis"}.intersection(lookup.split("__")) and not self.sees_price(request):
             return False
         return super().lookup_allowed(lookup, value, request)
 
@@ -97,7 +112,7 @@ class MaterialAdmin(admin.ModelAdmin):
         return ("kind", "group", "usage", "reviewed", "unit_assumed", DuplicateFilter, *price, "active")
 
     def get_fieldsets(self, request, obj=None):
-        price = [(_("Price"), {"fields": ("purchase_price",)})] if self.sees_price(request) else []
+        price = [(_("Price"), {"fields": ("purchase_price", "price_status")})] if self.sees_price(request) else []
         return [
             (None, {"fields": ("code", "name_ar", "name_en", "kind", "group", "material_type", "active")}),
             (_("Unit and size"), {"fields": ("unit", "unit_assumed", "thickness", "width", "length", "color_code")}),

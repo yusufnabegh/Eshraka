@@ -5,8 +5,12 @@ movements; `reference_stock` is what the old Excel file said and is never used
 in accounting.
 """
 
+from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.db.models.signals import pre_save
+from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
 
 from core.models import BilingualNamed, ItemGroup, UnitOfMeasure
@@ -39,6 +43,8 @@ class Material(BilingualNamed):
     purchase_price = models.DecimalField(_("purchase price (EGP)"), max_digits=14, decimal_places=4, null=True, blank=True,
                                          validators=[MinValueValidator(0)],
                                          help_text=_("Per unit. Leave empty until it is known."))
+    price_estimated = models.BooleanField(_("price is an estimate"), default=False, editable=False)
+    price_basis = models.CharField(_("where the price came from"), max_length=300, blank=True, editable=False)
     reorder_level = models.DecimalField(_("reorder level"), max_digits=14, decimal_places=3, null=True, blank=True,
                                         validators=[MinValueValidator(0)],
                                         help_text=_("When the stock falls below this quantity, the item appears on the purchasing list."))
@@ -58,3 +64,10 @@ class Material(BilingualNamed):
             ("view_material_price", _("Can see material prices")),
             ("import_material", _("Can import materials from Excel")),
         ]
+
+
+@receiver(pre_save, sender=Material)
+def no_estimates_on_live(sender, instance, **kwargs):
+    """Estimated prices are for trying the Test system. A signal, so that loading a data file is covered too."""
+    if instance.price_estimated and settings.ESHRAKA_ENV != "test":
+        raise ValidationError(_("Estimated prices are allowed on the Test system only."))

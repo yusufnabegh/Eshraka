@@ -2,6 +2,10 @@
 
 Safe to run again with the same file: new codes are added and empty prices are
 filled, but nothing a person has already entered is overwritten.
+
+A file whose price column is headed "ESTIMATED price" loads estimates. They
+stay marked, only fill an empty price or renew an older estimate, and are
+replaced by the first real price, whether imported or typed on the card.
 """
 
 import re
@@ -26,6 +30,8 @@ COLUMNS = {
     "stock": "Dec stock", "usage": "Status", "client": "Client in name", "price": "Purchase price, EGP",
     "check": "To check", "source": "Source sheet, row", "original": "Original name",
 }
+ESTIMATE = "ESTIMATED price, EGP (TEST ONLY)"
+ESTIMATE_COLUMNS = {"price": ESTIMATE, "confidence": "Confidence", "basis": "Price basis"}
 UNIT_ALIASES = {"فرخ": "SHEET", "زجاجة": "BOTTLE", "كيس": "BAG"}
 USAGE = {
     "Active": Material.Usage.ACTIVE,
@@ -71,6 +77,10 @@ def _decimal(value, places):
         raise ValueError(value) from exc
 
 
+def _basis(record):
+    return ": ".join(filter(None, (_text(record["confidence"]), _text(record["basis"]))))[:300]
+
+
 def _read(file):
     try:
         book = load_workbook(file, read_only=True, data_only=True)
@@ -80,9 +90,10 @@ def _read(file):
         raise ImportProblem("wrong_layout")
     rows = book[SHEET].iter_rows(values_only=True)
     headers = [_text(h).split("\n")[-1].strip() for h in next(rows, ())]
-    if any(title not in headers for title in COLUMNS.values()):
+    columns = {**COLUMNS, **ESTIMATE_COLUMNS} if ESTIMATE in headers else COLUMNS
+    if any(title not in headers for title in columns.values()) or (ESTIMATE in headers and COLUMNS["price"] in headers):
         raise ImportProblem("wrong_layout")
-    where = {key: headers.index(title) for key, title in COLUMNS.items()}
+    where = {key: headers.index(title) for key, title in columns.items()}
     records = []
     for number, row in enumerate(rows, start=2):
         if number > MAX_ROWS:
@@ -95,14 +106,14 @@ def _read(file):
     codes = [_text(r["code"]) for r in records]
     if len(set(codes)) != len(codes):
         raise ImportProblem("repeated_codes")
-    return records
+    return records, ESTIMATE in headers
 
 
 @transaction.atomic
 def import_materials(file):
     if settings.ESHRAKA_ENV != "test":
         raise PermissionDenied("Materials can only be imported into the Test system.")
-    records = _read(file)
+    records, estimated = _read(file)
     groups = {g.name_en: g for g in ItemGroup.objects.all()}
     units = {u.name_ar: u for u in UnitOfMeasure.objects.all()}
     by_code = {u.code: u for u in units.values()}
@@ -120,8 +131,10 @@ def import_materials(file):
             price = None
         material = existing.get(code)
         if material:
-            if price is not None and material.purchase_price is None:
-                material.purchase_price = price
+            basis = _basis(r) if estimated and price is not None else ""
+            changed = (material.purchase_price, material.price_estimated, material.price_basis) != (price, estimated, basis)
+            if price is not None and changed and (material.purchase_price is None or material.price_estimated):
+                material.purchase_price, material.price_estimated, material.price_basis = price, estimated, basis
                 material.save()
                 result.prices_filled += 1
             else:
@@ -142,6 +155,7 @@ def import_materials(file):
             unit=unit, unit_assumed=unit is None or "assumed" in _text(r["unit_source"]),
             thickness=_text(r["thickness"])[:30], width=_text(r["width"])[:30], length=_text(r["length"])[:30],
             color_code=_text(r["color"])[:40], client_name=_text(r["client"])[:100], purchase_price=price,
+            price_estimated=estimated and price is not None, price_basis=_basis(r) if estimated and price is not None else "",
             usage=USAGE.get(_english(r["usage"]), ""), reference_stock=stock,
             possible_duplicates=duplicates.group(1).strip()[:200] if duplicates else "", review_note=note,
             original_name=_text(r["original"])[:250], source=_text(r["source"])[:100],
