@@ -10,7 +10,7 @@ class CoreConfig(AppConfig):
     def ready(self):
         from django.urls import reverse
 
-        from . import audit, home, passwords
+        from . import audit, home, passwords, tiles  # noqa: F401  (tiles registers itself)
         from .models import CompanySettings, CostCenter, ItemGroup, UnitOfMeasure, Warehouse
         from .numbering import NumberRange
 

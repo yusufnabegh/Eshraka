@@ -11,7 +11,7 @@ class InventoryConfig(AppConfig):
         from core import audit
         from features.registry import register
 
-        from . import home, reports, steps  # noqa: F401  (each registers itself)
+        from . import home, reports, steps, tiles  # noqa: F401  (each registers itself)
         from .models import STOCK_SCREENS, StockCount
 
         register("inventory", "المخازن", "Inventory")

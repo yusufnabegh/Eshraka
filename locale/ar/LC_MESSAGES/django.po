@@ -2264,3 +2264,175 @@ msgstr "نطاق الأرقام ممتلئ: %(range)s. اطلب من مدير ا
 
 msgid "Company or organisation"
 msgstr "شركة"
+
+msgid "Accounting"
+msgstr "الحسابات"
+
+msgid "Accounts setup"
+msgstr "إعداد الحسابات"
+
+msgid "All accounts and their groups"
+msgstr "كل الحسابات ومجموعاتها"
+
+msgid "Areas"
+msgstr "الأقسام"
+
+msgid "Ask for what you need"
+msgstr "اطلب ما تحتاجه"
+
+msgid "Buying"
+msgstr "الشراء"
+
+msgid "Change password"
+msgstr "تغيير كلمة المرور"
+
+msgid "Company data, approval limits and tolerances"
+msgstr "بيانات الشركة وحدود الموافقة والفروق المسموحة"
+
+msgid "Correct the value of an item"
+msgstr "تصحيح قيمة صنف"
+
+msgid "Count the store and compare"
+msgstr "جرد المخزن والمقارنة"
+
+msgid "Counts and corrections"
+msgstr "الجرد والتصحيح"
+
+msgid "Customers"
+msgstr "العملاء"
+
+msgid "Daily work"
+msgstr "العمل اليومي"
+
+msgid "Every entry in the accounts"
+msgstr "كل القيود المسجلة في الحسابات"
+
+msgid "Every material and product"
+msgstr "كل الخامات والمنتجات"
+
+msgid "Finance"
+msgstr "المالية"
+
+msgid "Find a screen or report"
+msgstr "ابحث عن شاشة أو تقرير"
+
+msgid "Give materials to a job"
+msgstr "صرف خامات لأمر شغل"
+
+msgid "Goods that arrive without an order"
+msgstr "بضاعة تصل بدون أمر شراء"
+
+msgid "How new cards are numbered"
+msgstr "طريقة ترقيم البطاقات الجديدة"
+
+msgid "Invoices and payments"
+msgstr "الفواتير والمدفوعات"
+
+msgid "Items and lists"
+msgstr "الأصناف والقوائم"
+
+msgid "Jobs, projects and departments that carry costs"
+msgstr "أوامر الشغل والمشروعات والأقسام التي تتحمل التكلفة"
+
+msgid "Key figures"
+msgstr "أهم الأرقام"
+
+msgid "Log out"
+msgstr "تسجيل الخروج"
+
+msgid "Match the invoice with the order"
+msgstr "مطابقة الفاتورة مع أمر الشراء"
+
+msgid "Metre, sheet, piece and others"
+msgstr "متر ولوح وقطعة وغيرها"
+
+msgid "More"
+msgstr "المزيد"
+
+msgid "Move between stores"
+msgstr "النقل بين المخازن"
+
+msgid "My home"
+msgstr "صفحتي"
+
+msgid "My work"
+msgstr "عملي"
+
+msgid "New"
+msgstr "جديد"
+
+msgid "Open and lock months"
+msgstr "فتح الشهور وإغلاقها"
+
+msgid "Order from a supplier"
+msgstr "اطلب من المورد"
+
+msgid "Paid before the goods arrive"
+msgstr "مدفوع قبل وصول البضاعة"
+
+msgid "Pay what is due"
+msgstr "سداد المستحق"
+
+msgid "People and roles"
+msgstr "المستخدمون والأدوار"
+
+msgid "Receive what was ordered"
+msgstr "استلام ما تم طلبه"
+
+msgid "Recently used"
+msgstr "آخر ما استخدمته"
+
+msgid "Record waste and its reason"
+msgstr "تسجيل الهالك وسببه"
+
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgid "Stores, factory and showroom"
+msgstr "المخازن والمصنع والمعرض"
+
+msgid "Switch parts of the system on or off"
+msgstr "تشغيل أجزاء النظام أو إيقافها"
+
+msgid "There are no screens for your role yet."
+msgstr "لا توجد شاشات لدورك حتى الآن."
+
+msgid "Unused materials come back"
+msgstr "رجوع الخامات غير المستخدمة"
+
+msgid "Useful pieces that are left over"
+msgstr "قطع متبقية صالحة للاستخدام"
+
+#, python-format
+msgid "Welcome, %(name)s"
+msgstr "مرحبًا، %(name)s"
+
+msgid "What each role may do"
+msgstr "ما يمكن لكل دور أن يفعله"
+
+msgid "What is in each store now"
+msgstr "الموجود في كل مخزن الآن"
+
+msgid "What was in the store on day one"
+msgstr "ما كان في المخزن في أول يوم"
+
+msgid "Which account each movement uses"
+msgstr "الحساب المستخدم لكل حركة"
+
+msgid "Who can sign in, and their role"
+msgstr "من يمكنه الدخول ودوره"
+
+msgid "Who changed what, and when"
+msgstr "من غيّر ماذا ومتى"
+
+msgid "Who we buy from"
+msgstr "من نشتري منهم"
+
+msgid "Who we sell to"
+msgstr "من نبيع لهم"
+
+msgid "Wood, fabric, hardware and others"
+msgstr "أخشاب وأقمشة وإكسسوارات وغيرها"
+
+msgid "Drafts"
+msgstr "مسودات"

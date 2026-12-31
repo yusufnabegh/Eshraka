@@ -1,7 +1,6 @@
 {% extends "admin/base_site.html" %}
 {% load i18n %}
-{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">{% translate "Home" %}</a>
-&rsaquo; <a href="{% url 'reports' %}">{% translate "Reports" %}</a> &rsaquo; {{ title }}</div>{% endblock %}
+{% block breadcrumbs %}<div class="breadcrumbs">{% include "admin/crumbs.html" %} &rsaquo; {{ title }}</div>{% endblock %}
 {% block content %}
 {% if report.help %}<p class="help">{{ report.help }}</p>{% endif %}
 <form method="get" class="report-filters">

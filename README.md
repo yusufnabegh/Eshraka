@@ -37,6 +37,8 @@ Every business document inherits `core/documents.py` and moves only through the 
 `core/document_admin.py`, reports `core/reports.py`, and the home screen list `core/home.py`. A new module adds its own
 steps, reports and alerts the same way and does not change the existing ones.
 
+- The top bar, spaces, pages and tiles come from `core/launchpad.py`. Each module lists its own in `<module>/tiles.py`; a
+  person sees only the tiles their role may open. Reports appear by themselves, and a screen without a tile shows under "More".
 - Job orders, projects and project stages are rows in `CostCenter`, so every cost lands on one of them.
 - Only `inventory/services.py` changes stock. Stock value always equals the stock accounts (report *Stock value compared
   with the accounts*).

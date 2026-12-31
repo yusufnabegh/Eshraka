@@ -1,0 +1,1 @@
+{% load i18n %}<a href="{% url 'admin:index' %}">{% translate "My home" %}</a>{% with s=launchpad.current_space p=launchpad.current_page %}{% if s %} &rsaquo; <a href="{{ s.url }}">{{ s.title }}</a>{% if p and s.pages|length > 1 %} &rsaquo; <a href="{{ p.url }}">{{ p.title }}</a>{% endif %}{% endif %}{% endwith %}

@@ -11,7 +11,7 @@ class PurchasingConfig(AppConfig):
         from core import audit
         from features.registry import register
 
-        from . import home, reports, steps  # noqa: F401  (each registers itself)
+        from . import home, reports, steps, tiles  # noqa: F401  (each registers itself)
         from .models import (InvoiceFile, PurchaseOrder, PurchaseRequest, Receipt, Supplier, SupplierDeposit, SupplierInvoice, SupplierPayment)
 
         register("purchasing", "المشتريات", "Purchasing")

@@ -13,6 +13,7 @@
     if (!t || t === "auto") { localStorage.setItem("theme", "light"); document.documentElement.dataset.theme = "light"; }
   } catch (e) {}
 </script>
+<script src="{% static 'core/launchpad.js' %}" defer></script>
 {% endblock %}
 
 {% block extrastyle %}
@@ -38,7 +39,24 @@
   {% if IS_TEST_SYSTEM %}TEST{% else %}PRODUCTION{% endif %}
 </div>
 {{ block.super }}
+{% if has_permission and launchpad %}
+<nav class="spaces" aria-label="{% translate 'Areas' %}">
+  <a href="{% url 'admin:index' %}"{% if request.resolver_match.view_name == 'admin:index' %} class="is-open" aria-current="page"{% endif %}>{% translate "My home" %}</a>
+  {% with here=launchpad.current_space %}{% for s in launchpad.spaces %}
+  <a href="{{ s.url }}"{% if s.key == here.key %} class="is-open" aria-current="true"{% endif %}>{{ s.title }}</a>
+  {% endfor %}{% endwith %}
+</nav>
+{% endif %}
 {% endblock %}
+
+{% block nav-sidebar %}{% endblock %}
+
+{% block responsive %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'core/launchpad.css' %}">
+{% endblock %}
+
+{% block extrabody %}{{ block.super }}{% include "admin/launchpad_icons.html" %}{% endblock %}
 
 {% block branding %}
 <div id="site-name"><a href="{% url 'admin:index' %}" aria-label="{{ site_header|default:_('Eshraka ERP') }}">
@@ -47,15 +65,31 @@
 </a></div>
 {% endblock %}
 
-{% block userlinks %}
-{{ block.super }}
-<form class="eshraka-lang" action="{% url 'set_language' %}" method="post">{% csrf_token %}
-  <input name="next" type="hidden" value="{{ request.get_full_path }}">
-  {% get_current_language as LANG %}
-  {% if LANG == "ar" %}
-    <button type="submit" name="language" value="en">English</button>
-  {% else %}
-    <button type="submit" name="language" value="ar">العربية</button>
-  {% endif %}
-</form>
+{% block usertools %}
+{% if has_permission %}
+<div class="find" role="search">
+  <svg class="icon" aria-hidden="true"><use href="#lp-search"/></svg>
+  <input type="search" id="find-screen" autocomplete="off" placeholder="{% translate 'Find a screen or report' %}" aria-label="{% translate 'Find a screen or report' %}">
+  <div class="find-list" id="find-list" hidden>
+    {% for t in launchpad.tiles %}<a href="{{ t.url }}" hidden><svg class="icon" aria-hidden="true"><use href="#lp-{{ t.icon }}"/></svg><span>{{ t.title }}</span></a>{% endfor %}
+    <p hidden>{% translate "Nothing to show." %}</p>
+  </div>
+</div>
+<div id="user-tools">
+  <form class="eshraka-lang" action="{% url 'set_language' %}" method="post">{% csrf_token %}
+    <input name="next" type="hidden" value="{{ request.get_full_path }}">
+    {% get_current_language as LANG %}
+    {% if LANG == "ar" %}<button type="submit" name="language" value="en" lang="en">English</button>
+    {% else %}<button type="submit" name="language" value="ar" lang="ar">العربية</button>{% endif %}
+  </form>
+  {% include "admin/color_theme_toggle.html" %}
+  <details class="menu user-menu">
+    <summary><svg class="icon" aria-hidden="true"><use href="#lp-person"/></svg><span>{% firstof user.get_short_name user.get_username %}</span></summary>
+    <div class="menu-body">
+      {% if user.has_usable_password %}<a href="{% url 'admin:password_change' %}">{% translate "Change password" %}</a>{% endif %}
+      <form id="logout-form" method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button type="submit">{% translate "Log out" %}</button></form>
+    </div>
+  </details>
+</div>
+{% endif %}
 {% endblock %}

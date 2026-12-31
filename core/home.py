@@ -34,20 +34,21 @@ def register(*items):
         (_CARDS if isinstance(item, Card) else _ALERTS)[item.key] = item
 
 
-def for_user(user):
+def for_user(user, module=None):
+    """All cards and exceptions, or only those of one module."""
     from features.registry import is_enabled
 
     def allowed(item):
-        return user.has_perm(item.perm) and (not item.module or is_enabled(item.module))
+        return (module is None or (item.module or "core") == module) and user.has_perm(item.perm) and (not item.module or is_enabled(item.module))
 
     cards = []
     for card in filter(allowed, _CARDS.values()):
         text, url = card.func(user)
-        cards.append({"label": card.label, "text": text, "url": url})
+        cards.append({"key": card.key, "label": card.label, "text": text, "url": url})
     alerts = []
     for alert in filter(allowed, _ALERTS.values()):
         count, url = alert.func(user)
         if count:
-            alerts.append({"label": alert.label, "count": count, "url": url, "urgent": alert.urgent})
+            alerts.append({"key": alert.key, "label": alert.label, "count": count, "url": url, "urgent": alert.urgent})
     alerts.sort(key=lambda a: not a["urgent"])
     return cards, alerts

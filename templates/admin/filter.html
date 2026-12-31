@@ -1,0 +1,4 @@
+{% load i18n %}<details class="menu filter-menu">
+  <summary>{{ title|capfirst }}: <b>{% for choice in choices %}{% if choice.selected %}{{ choice.display }}{% endif %}{% endfor %}</b></summary>
+  <ul class="menu-body">{% for choice in choices %}<li{% if choice.selected %} class="selected"{% endif %}><a href="{{ choice.query_string|iriencode }}">{{ choice.display }}</a></li>{% endfor %}</ul>
+</details>

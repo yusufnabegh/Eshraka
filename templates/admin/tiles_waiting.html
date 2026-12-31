@@ -1,0 +1,6 @@
+{% load i18n %}{% if home_alerts or not quiet %}<section class="tile-section"><h2>{% translate "Needs action" %}</h2>
+{% if home_alerts %}<div class="tiles">{% for a in home_alerts %}<div class="tile is-number{% if a.urgent %} is-urgent{% endif %}"><a class="tile-main" href="{{ a.url }}"><span class="tile-title">{{ a.label }}</span><strong>{{ a.count }}</strong></a></div>{% endfor %}</div>
+{% else %}<p class="all-done">{% translate "Nothing is waiting for you." %}</p>{% endif %}</section>{% endif %}
+{% if home_cards %}<section class="tile-section"><h2>{% translate "Key figures" %}</h2><div class="tiles">
+{% for card in home_cards %}<div class="tile is-number is-wide"><a class="tile-main" href="{{ card.url }}"><span class="tile-title">{{ card.label }}</span><strong><bdi dir="ltr">{{ card.text }}</bdi></strong></a></div>{% endfor %}
+</div></section>{% endif %}

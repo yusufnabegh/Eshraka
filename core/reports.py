@@ -49,7 +49,8 @@ def register(*reports):
 def visible_to(user):
     from features.registry import is_enabled
 
-    return [r for r in _REPORTS.values() if user.has_perm(r.perm) and (not r.module or is_enabled(r.module))]
+    on = {code: is_enabled(code) for code in {r.module for r in _REPORTS.values()} if code}   # asked once per module
+    return [r for r in _REPORTS.values() if user.has_perm(r.perm) and on.get(r.module, True)]
 
 
 def month_start():

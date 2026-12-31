@@ -25,8 +25,7 @@
 {% endif %}
 {% endblock %}
 
-{% block submit_buttons_bottom %}
-{{ block.super }}
+{% block action_steps %}
 {% if form_steps %}
 <div class="submit-row doc-steps-row">
   {% for step in form_steps %}

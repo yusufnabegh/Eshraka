@@ -10,6 +10,7 @@ class LedgerConfig(AppConfig):
     def ready(self):
         from core import audit
 
+        from . import tiles  # noqa: F401  (registers itself)
         from .models import Account, FiscalPeriod, JournalEntry
 
         audit.track(Account, FiscalPeriod, JournalEntry)
