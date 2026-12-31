@@ -5,6 +5,7 @@ from decimal import Decimal
 
 from django.db import transaction
 from django.db.models import F, Sum
+from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from core.documents import Status
@@ -16,8 +17,8 @@ from inventory.services import check_date, fmt, money
 from posting.events import BusinessEvent
 from posting.service import publish, reverse_event
 
-from .models import (InvoiceLine, OrderLine, PaymentLine, PurchaseOrder, PurchaseRequest, Receipt, ReceiptLine, RequestLine, Supplier,
-                     SupplierInvoice, SupplierPayment)
+from .models import (DepositUse, InvoiceLine, OrderLine, PaymentLine, PurchaseOrder, PurchaseRequest, Receipt, ReceiptLine, RequestLine, Supplier,
+                     SupplierDeposit, SupplierInvoice, SupplierPayment)
 
 LEVELS = ["purchasing", "manager", "owner"]
 PERMS = ["approve_up_to_first_limit", "approve_up_to_second_limit", "approve_any_amount"]
@@ -152,6 +153,8 @@ def _refresh_requests(order):
 def _covered_by_requests(lines, total, tolerance):
     """True when someone already approved buying this: same item, no more than
     requested, near the estimated price, and at a high enough level."""
+    if lines[0].document.deposit_percent:
+        return False   # nobody has agreed yet to pay before the goods arrive
     highest = -1
     wanted = {}
     for line in lines:
@@ -192,6 +195,8 @@ def confirm_order(doc, user, reason):
         line.save()
         total += money(line.quantity * line.unit_price)
     doc.net_total = total
+    if doc.store_receipt_id:
+        _same_as_received(doc, lines)
     if _covered_by_requests(lines, total, settings.price_tolerance_percent):
         move(doc, Status.APPROVED, user, stamp="approved", note=_("Covered by approved requests."))
         _refresh_requests(doc)
@@ -207,6 +212,8 @@ def approve_order(doc, user, reason):
     if not (doc.supplier.approved and doc.supplier.active):
         raise PurchasingError(_("%(s)s is not an approved supplier.") % {"s": doc.supplier})
     move(doc, Status.APPROVED, user, stamp="approved")
+    if doc.store_receipt_id:
+        _take_over(doc)
 
 
 def send_order_back(doc, user, reason):
@@ -217,12 +224,81 @@ def send_order_back(doc, user, reason):
 def cancel_order(doc, user, reason):
     if doc.lines.filter(received_quantity__gt=0).exists():
         raise PurchasingError(_("Goods were received on this order. Close it instead."))
+    if any(d.status == Status.SUBMITTED or d.open_amount for d in doc.deposits.all()):
+        raise PurchasingError(_("A deposit was paid on this order. Record its return by the supplier first."))
     move(doc, Status.CANCELLED, note=reason)
     _refresh_requests(doc)
 
 
 def close_order(doc, user, reason):
     move(doc, Status.CLOSED, note=reason)
+
+
+# Goods receipts made before purchasing was switched on ------------------------
+
+def order_from_store_receipt(doc, user, reason):
+    """A draft becomes an order and is received there. A posted one stays in
+    stock as it is; the order only makes it possible to enter the invoice."""
+    order = PurchaseOrder.objects.filter(store_receipt=doc).first()
+    if order is None:
+        name = doc.party.strip()
+        order = PurchaseOrder(
+            created_by=user, warehouse=doc.warehouse, store_receipt=doc if doc.status == Status.POSTED else None,
+            supplier=Supplier.objects.filter(name_ar__iexact=name, approved=True, active=True).first() if name else None,
+            notes=" - ".join(t for t in (doc.number, name, doc.paper_number) if t))
+        order.save()
+        for item, (quantity, value, priced) in _received_items(doc).items():
+            packs = (quantity / item.purchase_factor).quantize(Decimal("0.0001"))
+            OrderLine.objects.create(document=order, item=item, quantity=packs,
+                                     unit_price=(value / packs).quantize(Decimal("0.0001")) if priced and packs else None)
+        if not order.lines.exists():
+            raise PurchasingError(_("Add at least one line first."))
+        if doc.status == Status.DRAFT:
+            move(doc, Status.CANCELLED, note=_("Moved to purchase order %(doc)s.") % {"doc": order.number})
+    doc.go_to = order
+
+
+def _received_items(doc):
+    items = {}
+    for line in doc.lines.select_related("item").order_by("id"):
+        if line.quantity:
+            quantity, value, priced = items.get(line.item, (ZERO, ZERO, True))
+            worth = line.value if line.value is not None else money(line.quantity * (line.unit_cost or 0))
+            items[line.item] = quantity + line.quantity, value + worth, priced and line.unit_cost is not None
+    return items
+
+
+def _same_as_received(doc, lines):
+    received = {item.pk: quantity for item, (quantity, _v, _p) in _received_items(doc.store_receipt).items()}
+    ordered = {line.item_id: line.quantity * line.factor for line in lines}
+    # A quantity in boxes may be rounded in its last decimal.
+    if doc.warehouse_id != doc.store_receipt.warehouse_id or set(received) != set(ordered) or any(
+            abs(received[pk] - ordered[pk]) > Decimal("0.01") for pk in received):
+        raise PurchasingError(_("Items, quantities and warehouse must stay as received on %(doc)s.") % {
+            "doc": doc.store_receipt.number})
+
+
+def _take_over(doc):
+    receipt = type(doc.store_receipt).objects.select_for_update().get(pk=doc.store_receipt_id)
+    if receipt.status != Status.POSTED:
+        raise PurchasingError(_("%(doc)s is not open for receiving.") % {"doc": receipt.number})
+    items = _received_items(receipt)
+    for line in doc.lines.select_related("item"):
+        line.received_quantity, line.received_value = line.quantity, items[line.item][1]
+        line.system_save(update_fields=["received_quantity", "received_value"])
+    move(doc, Status.CLOSED)
+
+
+def reverse_store_receipt(doc, user, reason):
+    order = PurchaseOrder.objects.select_for_update().filter(store_receipt=doc).first()
+    if order and order.status == Status.CLOSED:
+        for line in order.lines.select_related("item"):
+            if line.invoiced_quantity:
+                raise PurchasingError(_("%(item)s was already invoiced. Reverse the invoice first.") % {"item": line.item})
+            line.received_quantity = line.received_value = ZERO
+            line.system_save(update_fields=["received_quantity", "received_value"])
+        move(order, Status.CANCELLED, note=reason)
+    stock.reverse_document(doc, user, reason)
 
 
 # Receipts -------------------------------------------------------------------
@@ -426,17 +502,18 @@ def post_invoice(doc, user):
         ordered.invoiced_value += settles
         ordered.system_save(update_fields=["invoiced_quantity", "invoiced_value"])
     doc.total = total
-    record(doc, "total")
+    doc.deposit_used = doc.paid = _use_deposits(doc)
+    record(doc, "total", "deposit_used", "paid")
     if total:
         publish(BusinessEvent("purchase.invoice_matched", doc.date, doc.number, {
             "net": cleared, "vat": doc.vat, "stock_up": up_stock, "stock_down": down_stock, "cost_up": up_cost,
-            "cost_down": down_cost}, reference=doc.supplier_number,
+            "cost_down": down_cost, "deposit": doc.deposit_used}, reference=doc.supplier_number,
             memo=f"{doc._meta.verbose_name} {doc.supplier_number}: {doc.supplier.name_ar}",
             options={"stock": STOCK_ACCOUNT[order.warehouse.kind]}), user)
 
 
 def reverse_invoice(doc, user, reason):
-    if doc.paid:
+    if doc.paid > doc.deposit_used:
         raise PurchasingError(_("This invoice has been paid. Reverse the payment first."))
     PurchaseOrder.objects.select_for_update().get(pk=doc.order_id)
     for line in doc.lines.filter(quantity__gt=0).select_related("order_line"):
@@ -444,7 +521,114 @@ def reverse_invoice(doc, user, reason):
         ordered.invoiced_quantity -= line.quantity
         ordered.invoiced_value -= line.cleared_value
         ordered.system_save(update_fields=["invoiced_quantity", "invoiced_value"])
+    for use in doc.deposit_uses.all():   # the money is free again for the corrected invoice
+        deposit = SupplierDeposit.objects.select_for_update(of=("self",)).get(pk=use.deposit_id)
+        deposit.used -= use.amount
+        record(deposit, "used")
+    doc.paid = doc.deposit_used = ZERO
+    record(doc, "paid", "deposit_used")
     stock.reverse_document(doc, user, reason)
+
+
+# Deposits -------------------------------------------------------------------
+
+def _use_deposits(invoice):
+    """Take the open deposits of this order off the invoice, oldest first."""
+    left = invoice.total
+    for deposit in SupplierDeposit.objects.select_for_update(of=("self",)).filter(
+            order_id=invoice.order_id, status=Status.POSTED).order_by("pk"):
+        part = min(deposit.open_amount, left)
+        if part > 0:
+            deposit.used += part
+            record(deposit, "used")
+            DepositUse.objects.create(deposit=deposit, invoice=invoice, amount=part)
+            left -= part
+    return invoice.total - left
+
+
+def deposit_room(order, but=None):
+    """How much deposit may still be paid: the agreed part, and never more than what is still to be invoiced."""
+    others = order.deposits.filter(status__in=[Status.SUBMITTED, Status.POSTED]).exclude(pk=but)
+    paid = sum((d.amount - d.returned for d in others), ZERO)
+    unused = sum((d.amount - d.returned - d.used for d in others), ZERO)
+    invoiced = order.invoices.filter(status=Status.POSTED).aggregate(t=Sum("total"))["t"] or ZERO
+    return max(min(money(order.with_vat * order.deposit_percent / 100) - paid, order.with_vat - invoiced - unused), ZERO)
+
+
+def deposit_for_order(doc, user, reason):
+    draft = doc.deposits.filter(status=Status.DRAFT).first()
+    if draft is None:
+        room = deposit_room(doc)
+        if not room:
+            raise PurchasingError(_("The agreed deposit has already been paid."))
+        draft = SupplierDeposit.objects.create(order=doc, amount=room, created_by=user)
+    doc.go_to = draft
+
+
+def _check_deposit(doc):
+    supplier = Supplier.objects.select_for_update().get(pk=doc.order.supplier_id)
+    order = PurchaseOrder.objects.select_for_update().get(pk=doc.order_id)
+    check_date(doc.date)
+    if order.status != Status.APPROVED:
+        raise PurchasingError(_("%(doc)s is no longer waiting for goods, so no deposit can be paid on it.") % {"doc": order.number})
+    if not (supplier.approved and supplier.active):
+        raise PurchasingError(_("%(s)s is not an approved supplier.") % {"s": supplier})
+    if doc.method == doc.Method.BANK and not doc.reference.strip():
+        raise PurchasingError(_("Write the transfer or cheque number."))
+    room = deposit_room(order, but=doc.pk)
+    if doc.amount > room:
+        raise PurchasingError(_("The deposit agreed on %(doc)s allows only %(room)s more.") % {
+            "doc": order.number, "room": f"{room:,.2f}"})
+    return supplier
+
+
+def post_or_approve_deposit(doc, user, reason):
+    supplier = _check_deposit(doc)
+    limit = CompanySettings.load().purchasing_officer_limit
+    if doc.amount + recent_payments(supplier, doc) > limit:
+        move(doc, Status.SUBMITTED, note=_("Above %(limit)s to this supplier within 7 days.") % {"limit": f"{limit:,.2f}"})
+        return _("%(doc)s needs the owner's approval.") % {"doc": doc.number}
+    _post_deposit(doc, user)
+
+
+def approve_deposit(doc, user, reason):
+    _check_deposit(doc)
+    move(doc, Status.APPROVED, user, stamp="approved")
+    _post_deposit(doc, user)
+
+
+def _post_deposit(doc, user):
+    move(doc, Status.POSTED, user, stamp="posted")
+    publish(BusinessEvent("purchase.deposit", doc.date, doc.number, {"amount": doc.amount}, reference=doc.reference,
+                          memo=f"{doc._meta.verbose_name} {doc.order.number}: {doc.order.supplier.name_ar}",
+                          options={"method": doc.method}), user)
+
+
+def return_deposit(doc, user, reason):
+    amount = doc.open_amount
+    doc.returned, doc.returns = amount, doc.returns + 1
+    record(doc, "returned", "returns")
+    day = timezone.localdate()
+    check_date(day)
+    publish(BusinessEvent("purchase.deposit_returned", day, f"{doc.number}/B{doc.returns}", {"amount": amount},
+                          reference=doc.reference, memo=f"{doc.number}/B{doc.returns}: {reason}",
+                          options={"method": doc.method}), user)
+
+
+def undo_return(doc, user, reason):
+    key = f"{doc.number}/B{doc.returns}"
+    doc.returned = ZERO
+    record(doc, "returned")
+    reverse_event(key, user=user, date=stock._reversal_date(timezone.localdate()), memo=f"{key}/R: {reason}")
+
+
+def reverse_deposit(doc, user, reason):
+    if doc.used:
+        raise PurchasingError(_("An invoice already used this deposit. Reverse the invoice first."))
+    if doc.returned:
+        raise PurchasingError(_("The supplier already returned this deposit. Undo the return first."))
+    reverse_event(doc.number, user=user, date=stock._reversal_date(doc.date), memo=f"{doc.number}/R: {reason}")
+    move(doc, Status.REVERSED, note=reason)
 
 
 # Payments -------------------------------------------------------------------
@@ -490,13 +674,17 @@ def _check_payment(doc):
     return asked, total
 
 
-def recent_payments(doc):
-    """Other payments to the same supplier in the last 7 days, so that a large
+def recent_payments(supplier, doc):
+    """Other payments and deposits to the same supplier in the last 7 days, so that a large
     payment cannot avoid approval by being split."""
-    return SupplierPayment.objects.filter(
-        supplier=doc.supplier, status__in=[Status.SUBMITTED, Status.POSTED],
-        date__gt=doc.date - timedelta(days=7), date__lt=doc.date + timedelta(days=7),
-    ).exclude(pk=doc.pk).aggregate(t=Sum("total"))["t"] or ZERO
+    total = ZERO
+    for model, path, field in ((SupplierPayment, "supplier", "total"), (SupplierDeposit, "order__supplier", "amount")):
+        others = model.objects.filter(**{path: supplier}, status__in=[Status.SUBMITTED, Status.POSTED],
+                                      date__gt=doc.date - timedelta(days=7), date__lt=doc.date + timedelta(days=7))
+        if isinstance(doc, model):
+            others = others.exclude(pk=doc.pk)
+        total += others.aggregate(t=Sum(field))["t"] or ZERO
+    return total
 
 
 def post_or_approve_payment(doc, user, reason):
@@ -506,7 +694,7 @@ def post_or_approve_payment(doc, user, reason):
     _asked, total = _check_payment(doc)
     doc.total = total
     limit = CompanySettings.load().purchasing_officer_limit
-    if total + recent_payments(doc) > limit:
+    if total + recent_payments(doc.supplier, doc) > limit:
         move(doc, Status.SUBMITTED, note=_("Above %(limit)s to this supplier within 7 days.") % {"limit": f"{limit:,.2f}"})
         return _("%(doc)s needs the owner's approval.") % {"doc": doc.number}
     post_payment(doc, user)
@@ -550,9 +738,12 @@ def compare_with_ledger():
     # Receipts made on the store screen before purchasing was switched on have no order.
     from inventory.models import GoodsReceipt
 
-    waiting += GoodsReceipt.objects.filter(status=Status.POSTED).aggregate(v=Sum("total_value"))["v"] or ZERO
+    waiting += GoodsReceipt.objects.filter(status=Status.POSTED).exclude(
+        pk__in=PurchaseOrder.objects.filter(status=Status.CLOSED, store_receipt__isnull=False).values("store_receipt")).aggregate(v=Sum("total_value"))["v"] or ZERO
+    deposits = SupplierDeposit.objects.filter(status=Status.POSTED).aggregate(
+        v=Sum(F("amount") - F("used") - F("returned")))["v"] or ZERO
     rows = []
-    for key, value in (("payables", owed), ("grni", waiting)):
+    for key, value in (("payables", owed), ("grni", waiting), ("supplier_advances", deposits)):
         account = AccountMapping.objects.select_related("account").get(key=key).account
         rows.append((account, value, balance(account)))
     return rows

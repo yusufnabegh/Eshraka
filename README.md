@@ -15,7 +15,7 @@ materials/   materials list (item cards) and the Excel import, on Test only; est
 posting/     finance posting layer: turns business events into balanced journal entries
   rules/     one file per business area: purchasing, stock, manufacturing, sales, projects, subcontracting
 inventory/   stock documents (opening, receipts, issues, returns, offcuts, scrap, transfers, counts), stock reports
-purchasing/  suppliers, purchase requests, orders, receipts, supplier invoices, payments, purchasing reports
+purchasing/  suppliers, purchase requests, orders, receipts, deposits, supplier invoices, payments, purchasing reports
 locale/ar/   Arabic translations
 docker/      start-up and daily backup scripts
 ```

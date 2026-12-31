@@ -14,12 +14,12 @@ from core.documents import Status
 from core.models import CompanySettings
 from core.workflow import WorkflowError
 from features.models import ModuleSwitch
-from inventory.models import MaterialIssue, StockBalance
+from inventory.models import GoodsReceipt, MaterialIssue, StockBalance
 from inventory.tests.test_inventory import Base, bal
 from ledger.models import JournalEntry
 from purchasing import home, reports, services
 from purchasing.models import (InvoiceFile, OrderLine, PaymentLine, PurchaseOrder, PurchaseRequest, Receipt, RequestLine, Supplier,
-                               SupplierInvoice, SupplierPayment)
+                               SupplierDeposit, SupplierInvoice, SupplierPayment)
 
 D = Decimal
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 50
@@ -313,7 +313,7 @@ class ChainTests(Buying, TestCase):
         later = self.pay((invoice, "15000"), date=self.today - timedelta(days=7))
         settings = CompanySettings.load()
         self.assertEqual(settings.purchasing_officer_limit, D(20000))
-        self.assertEqual(services.recent_payments(later), 0)
+        self.assertEqual(services.recent_payments(self.supplier, later), 0)
 
     def test_reorder_counts_what_is_coming(self):
         self.mdf.reorder_level = D(50)
@@ -327,6 +327,148 @@ class ChainTests(Buying, TestCase):
         self.assertFalse(second.lines.exists())
 
 
+class DepositTests(Buying, TestCase):
+    def setUp(self):
+        self.prepare()
+
+    def deposit(self, order, amount=None, by="accountant", step=True):
+        self.do(order, "deposit", by)
+        doc = order.go_to
+        doc.reference = "TR-D"
+        if amount:
+            doc.amount = D(amount)
+        doc.save()
+        return self.do(doc, "post", by) if step else doc
+
+    def test_deposit_to_final_payment(self):
+        order = self.approved((self.mdf, "10", "1000"), deposit_percent=D(50))
+        deposit = self.deposit(order)
+        self.assertEqual((deposit.status, deposit.amount, bal("1130")), (Status.POSTED, D(5700), D(5700)))
+        self.assertEqual(services.deposit_room(order), 0)
+        self.got(order, 4)
+        first = self.do(self.invoice(order), "post", "accountant")         # 4,560: all of it from the deposit
+        self.assertEqual((first.deposit_used, first.open_amount, bal("2101"), bal("1130")), (D(4560), 0, 0, D(1140)))
+        self.balanced()
+        self.got(order, 6)
+        second = self.do(self.invoice(order, "A-2"), "post", "accountant")
+        self.assertEqual((second.deposit_used, second.open_amount, bal("1130")), (D(1140), D(5700), 0))
+        self.fails("already used", deposit, "reverse", "accountant")
+        self.balanced()
+        self.do(second, "reverse", "accountant", "wrong")
+        deposit.refresh_from_db()
+        self.assertEqual((deposit.open_amount, bal("1130")), (D(1140), D(1140)))
+        self.balanced()
+        again = self.do(self.invoice(order, "A-2"), "post", "accountant")
+        self.do(self.pay((again, "5700")), "post", "accountant")
+        again.refresh_from_db()
+        self.assertEqual((again.open_amount, bal("2101")), (0, 0))
+        self.fails("Reverse the payment", again, "reverse", "accountant")
+        self.assertEqual(reports.statement_rows(None, {"supplier": self.supplier})[-1][-1], 0)
+        self.balanced()
+
+    def test_deposit_limits(self):
+        none = self.approved((self.mdf, "1", "1000"))
+        self.fails("", none, "deposit", "accountant")                  # no deposit was agreed
+        order = self.approved((self.mdf, "100", "1000"), deposit_percent=D(30))
+        self.fails("allows only", self.deposit(order, "34200.01", step=False), "post", "accountant")
+        self.fails("", order.deposits.get(), "post", "purchasing")
+        order.deposits.all().delete()
+        self.assertEqual(self.deposit(order, "15000").status, Status.POSTED)
+        second = self.deposit(order, "5001")                           # split, so it still needs the owner
+        self.assertEqual(second.status, Status.SUBMITTED)
+        self.fails("", second, "approve", "accountant")
+        self.fails("Record its return", order, "cancel", "purchasing")
+        self.do(second, "approve", "owner")
+        self.assertEqual((services.deposit_room(order), bal("1130")), (D(14199), D(20001)))
+        self.balanced()
+
+    def test_covered_request_does_not_approve_a_deposit(self):
+        self.receive(self.mdf, "1", "1000")
+        request = self.request((self.mdf, "5"))
+        self.do(request, "submit", "factory_manager")
+        self.do(request, "approve", "purchasing")
+        self.do(request, "order", "purchasing")
+        order = request.go_to
+        order.supplier, order.deposit_percent = self.supplier, D(50)
+        order.save()
+        self.assertEqual(self.do(order, "confirm", "purchasing").status, Status.SUBMITTED)
+
+    def test_supplier_returns_the_deposit(self):
+        order = self.approved((self.mdf, "10", "1000"), deposit_percent=D(50))
+        deposit, bank = self.deposit(order), bal("1102")
+        for _n in range(2):                                            # returned, undone, returned again
+            self.do(deposit, "return", "accountant", "no goods")
+            self.assertEqual((bal("1130"), bal("1102")), (0, bank + 5700))
+            self.fails("Undo the return", deposit, "reverse", "accountant")
+            self.balanced()
+            self.do(deposit, "undo-return", "accountant", "mistake")
+            self.assertEqual((bal("1130"), bal("1102")), (D(5700), bank))
+        self.assertEqual(reports.deposit_rows(None, {})[0][-1]["level"], "")
+        PurchaseOrder.objects.filter(pk=order.pk).update(status=Status.CLOSED)
+        self.assertEqual(reports.deposit_rows(None, {})[0][-1]["level"], "bad")
+        self.do(deposit, "reverse", "accountant", "bounced")
+        self.assertEqual((bal("1130"), bal("1102")), (0, bank + 5700))
+        self.balanced()
+
+
+class OldReceiptTests(Buying, TestCase):
+    """Receipts typed on the store screen before purchasing was switched on."""
+
+    def setUp(self):
+        self.prepare()
+
+    def test_draft_becomes_an_order(self):
+        grn = self.doc(GoodsReceipt, (self.mdf, "10", "100"), (self.mdf, "5", "130"), (self.ply, "2"),
+                       warehouse=self.raw, party="BMIC", paper_number="77")
+        self.do(grn, "purchase-order", "purchasing")
+        order = grn.go_to
+        self.assertEqual((grn.status, order.supplier, order.store_receipt), (Status.CANCELLED, None, None))
+        self.assertIn("BMIC", order.notes)
+        self.assertEqual([(l.quantity, l.unit_price) for l in order.lines.all()], [(D(15), D(110)), (D(2), None)])
+        self.assertFalse(StockBalance.objects.filter(quantity__gt=0).exists())
+
+    def test_posted_receipt_gets_its_invoice(self):
+        self.supplier.name_ar = "BMIC"
+        Supplier.objects.filter(pk=self.supplier.pk).update(name_ar="BMIC")
+        self.mdf.purchase_factor = D(3)
+        self.mdf.save()
+        grn = self.do(self.doc(GoodsReceipt, (self.mdf, "10", "100"), warehouse=self.raw, party="bmic"), by="accountant")
+        self.balanced()
+        self.do(grn, "purchase-order", "purchasing")
+        order = grn.go_to
+        self.assertEqual(order.supplier, self.supplier)
+        line = order.lines.get()
+        line.quantity = D(4)
+        line.save()
+        self.fails("must stay as received", order, "confirm", "purchasing")
+        line.quantity = D("3.3333")
+        line.price_reason = "as received"
+        line.save()
+        self.do(order, "confirm", "purchasing")
+        self.do(order, "approve", "factory_manager")
+        self.assertEqual((order.status, bal("1140"), bal("2102")), (Status.CLOSED, D(1000), D(1000)))
+        self.balanced()
+        invoice = self.do(self.invoice(order, vat="140", paper="1140"), "post", "accountant")
+        self.assertEqual((invoice.status, bal("2102"), bal("2101")), (Status.POSTED, 0, D(1140)))
+        self.balanced()
+        self.fails("already invoiced", grn, "reverse", "accountant")
+        self.do(invoice, "reverse", "accountant", "wrong")
+        self.do(grn, "reverse", "accountant", "wrong")
+        order.refresh_from_db()
+        self.assertEqual((order.status, bal("1140"), bal("2102")), (Status.CANCELLED, 0, 0))
+        self.balanced()
+
+    def test_nothing_changes_while_purchasing_is_off(self):
+        ModuleSwitch.objects.filter(code="purchasing").update(enabled=False)
+        grn = self.doc(GoodsReceipt, (self.mdf, "10", "100"), warehouse=self.raw)
+        self.fails("Unknown", grn, "purchase-order", "purchasing")
+        self.client.force_login(self.users["purchasing"])
+        page = self.client.get(reverse("admin:inventory_goodsreceipt_change", args=[grn.pk]))
+        self.assertNotContains(page, "purchase-order")
+        self.do(self.do(grn, by="accountant"), "reverse", "accountant", "x")
+        self.assertEqual(bal("1140"), 0)
+
+
 class ScreenTests(Buying, TestCase):
     def setUp(self):
         self.prepare()
@@ -334,10 +476,13 @@ class ScreenTests(Buying, TestCase):
         self.r = self.got(self.o, 5)
         self.i = self.do(self.invoice(self.o), "post", "accountant")
         self.p = self.do(self.pay((self.i, "100")), "post", "accountant")
+        self.o2 = self.approved((self.mdf, "10", "777.77"), deposit_percent=D("33.31"))
+        self.do(self.o2, "deposit", "accountant")
+        self.d = self.o2.go_to
         self.q = self.do(self.request((self.mdf, "1")), "submit", "factory_manager")
 
     def test_every_screen_for_every_role_without_leaking_costs(self):
-        docs = [self.supplier, self.q, self.o, self.r, self.i, self.p]
+        docs = [self.supplier, self.q, self.o, self.o2, self.r, self.i, self.p, self.d]
         for role, user in self.users.items():
             self.client.force_login(user)
             sees = user.has_perm("inventory.view_stock_value")
@@ -345,22 +490,23 @@ class ScreenTests(Buying, TestCase):
                 name = doc._meta.model_name
                 may = user.has_perm(f"purchasing.view_{name}")
                 urls = [reverse(f"admin:purchasing_{name}_changelist"), reverse(f"admin:purchasing_{name}_change", args=[doc.pk])]
-                if user.has_perm(f"purchasing.add_{name}") and name not in ("receipt", "supplierinvoice"):
+                if user.has_perm(f"purchasing.add_{name}") and name not in ("receipt", "supplierinvoice", "supplierdeposit"):
                     urls.append(reverse(f"admin:purchasing_{name}_add"))
                 for url in urls:
                     response = self.client.get(url)
                     self.assertEqual(response.status_code, 200 if may else 403, (role, url))
                     if not sees:
-                        for secret in ("777.77", "3,888.85", "7,777.70", "EG1"):
+                        for secret in ("777.77", "3,888.85", "7,777.70", "EG1", "33.31"):
                             self.assertNotIn(secret, response.content.decode(), (role, url))
             self.assertEqual(self.client.get(reverse("admin:index")).status_code, 200)
             for report in ("open-orders", "price-history", "supplier-ageing", "payment-plan", "supplier-statement",
-                           "supplier-performance", "purchasing-vs-ledger"):
+                           "supplier-performance", "purchasing-vs-ledger", "open-deposits"):
                 response = self.client.get(reverse("report", args=[report]), {"supplier": self.supplier.pk})
                 allowed = user.has_perm(reports.ORDERS if report == "open-orders" else reports.MONEYS)
                 self.assertEqual(response.status_code == 200, allowed, (role, report))
         self.client.force_login(self.users["storekeeper"])
-        for query in ("purchaseorder/?net_total__gt=1", "supplier/?bank_account__startswith=EG", "receipt/?total_value__gt=1",
+        for query in ("purchaseorder/?net_total__gt=1", "purchaseorder/?deposit_percent__gt=1",
+                      "purchaseorder/?deposits__amount__gt=1", "supplier/?bank_account__startswith=EG", "receipt/?total_value__gt=1",
                       "receipt/?order__net_total__gt=1", "receipt/?lines__order_line__unit_price__gt=1",
                       "purchaseorder/?supplier__bank_account=EG1"):
             self.assertNotEqual(self.client.get("/admin/purchasing/" + query).status_code, 200, query)
@@ -377,11 +523,11 @@ class ScreenTests(Buying, TestCase):
     def test_order_through_the_browser(self):
         self.client.force_login(self.users["purchasing"])
         url = reverse("admin:purchasing_purchaseorder_add")
-        data = {"date": self.today.isoformat(), "supplier": self.supplier.pk, "warehouse": self.raw.pk, "vat_rate": "14",
+        data = {"date": self.today.isoformat(), "supplier": self.supplier.pk, "warehouse": self.raw.pk, "vat_rate": "14", "deposit_percent": "0",
                 "lines-TOTAL_FORMS": "1", "lines-INITIAL_FORMS": "0", "lines-0-item": self.ply.pk, "lines-0-quantity": "2",
                 "lines-0-unit_price": "5", "_step-confirm": "1"}
         self.client.post(url, data)
-        order = PurchaseOrder.objects.exclude(pk=self.o.pk).get()
+        order = PurchaseOrder.objects.exclude(pk__in=[self.o.pk, self.o2.pk]).get()
         self.assertEqual((order.status, order.net_total, order.created_by), (Status.SUBMITTED, D(10), self.users["purchasing"]))
 
     def test_invoice_photo(self):
@@ -448,6 +594,14 @@ class TwoPeopleAtOnceTests(Buying, TransactionTestCase):
         self.assertEqual(self.race([self.pay((invoice, "1140")), self.pay((invoice, "1140"))], "accountant"), 1)
         self.balanced()
         self.assertEqual(JournalEntry.objects.filter(source_event__contains=":PAY-").count(), 1)
+
+    def test_two_deposits_cannot_pass_what_was_agreed(self):
+        self.prepare()
+        order = self.approved((self.mdf, "10", "100"), deposit_percent=D(50))
+        docs = [SupplierDeposit.objects.create(order=order, amount=D(570), reference="1", created_by=self.users["accountant"])
+                for _n in range(2)]
+        self.assertEqual(self.race(docs, "accountant"), 1)
+        self.balanced()
 
     def race(self, docs, by):
         won, gate = [], threading.Barrier(2)

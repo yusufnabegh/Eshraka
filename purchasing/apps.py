@@ -12,7 +12,7 @@ class PurchasingConfig(AppConfig):
         from features.registry import register
 
         from . import home, reports, steps  # noqa: F401  (each registers itself)
-        from .models import (InvoiceFile, PurchaseOrder, PurchaseRequest, Receipt, Supplier, SupplierInvoice, SupplierPayment)
+        from .models import (InvoiceFile, PurchaseOrder, PurchaseRequest, Receipt, Supplier, SupplierDeposit, SupplierInvoice, SupplierPayment)
 
         register("purchasing", "المشتريات", "Purchasing")
-        audit.track(Supplier, PurchaseRequest, PurchaseOrder, Receipt, SupplierInvoice, InvoiceFile, SupplierPayment)
+        audit.track(Supplier, PurchaseRequest, PurchaseOrder, Receipt, SupplierInvoice, InvoiceFile, SupplierPayment, SupplierDeposit)

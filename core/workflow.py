@@ -31,6 +31,7 @@ class Step:
     needs_reason: bool = False
     danger: bool = False
     visible: object = None       # optional func(doc) -> bool
+    module: str = ""             # set when another module adds the step: gone while that module is off
 
 
 _STEPS = {}
@@ -40,8 +41,15 @@ def register(model, *steps):
     _STEPS[model] = {step.key: step for step in steps}
 
 
+def extend(model, *steps):
+    """A later module adds or replaces steps on an existing document."""
+    _STEPS[model].update({step.key: step for step in steps})
+
+
 def steps_for(model):
-    return _STEPS.get(model, {})
+    from features.registry import is_enabled
+
+    return {key: s for key, s in _STEPS.get(model, {}).items() if not s.module or is_enabled(s.module)}
 
 
 def available(doc, user):

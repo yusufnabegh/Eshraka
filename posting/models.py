@@ -38,6 +38,7 @@ class MappingKey(models.TextChoices):
     SUPPLIES_ADMIN = "supplies_admin", _("Office and showroom supplies used")
     PURCHASE_DIFFERENCE = "purchase_price_difference", _("Purchase price differences")
     WITHHOLDING_TAX = "withholding_tax", _("Withholding tax payable")
+    SUPPLIER_ADVANCES = "supplier_advances", _("Advances to suppliers")
 
 
 # Starting mapping to the seeded chart of accounts.
@@ -71,6 +72,7 @@ DEFAULT_MAPPING = {
     MappingKey.SUPPLIES_ADMIN: "5305",
     MappingKey.PURCHASE_DIFFERENCE: "5106",
     MappingKey.WITHHOLDING_TAX: "2111",
+    MappingKey.SUPPLIER_ADVANCES: "1130",
 }
 
 

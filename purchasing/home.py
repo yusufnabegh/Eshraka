@@ -6,8 +6,8 @@ from core.documents import Status
 from core.home import Alert, Card, register
 from core.models import CompanySettings
 
-from .models import PurchaseOrder, PurchaseRequest, Supplier, SupplierInvoice, SupplierPayment
-from .reports import due_invoices, late_orders
+from .models import PurchaseOrder, PurchaseRequest, Supplier, SupplierDeposit, SupplierInvoice, SupplierPayment
+from .reports import deposit_rows, due_invoices, late_orders
 from .services import LEVELS, PERMS, compare_with_ledger
 
 SEES = "inventory.view_stock_value"
@@ -66,6 +66,10 @@ register(
           others(SupplierInvoice, Status.SUBMITTED), urgent=True),
     Alert("payments", _("Payments waiting for your approval"), "purchasing.approve_supplierpayment", "purchasing",
           others(SupplierPayment, Status.SUBMITTED), urgent=True),
+    Alert("deposits", _("Deposits waiting for your approval"), "purchasing.approve_supplierpayment", "purchasing",
+          others(SupplierDeposit, Status.SUBMITTED), urgent=True),
+    Alert("deposits-back", _("Deposits the supplier must return"), "purchasing.post_supplierdeposit", "purchasing",
+          lambda user: (sum(row[-1]["level"] == "bad" for row in deposit_rows(None, {})), reverse("report", args=["open-deposits"]))),
     Alert("suppliers", _("Suppliers waiting for your approval"), "purchasing.approve_supplier", "purchasing",
           lambda user: (Supplier.objects.filter(approved=False, active=True).exclude(changed_by=user).count(),
                         reverse("admin:purchasing_supplier_changelist") + "?approved__exact=0")),

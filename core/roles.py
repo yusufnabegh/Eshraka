@@ -48,7 +48,7 @@ def stock_docs(*names, delete=True):
 
 # Purchasing. Request, order, receipt, invoice and payment are done by different people.
 VIEW_BUYING = [f"purchasing.view_{name}" for name in (
-    "supplier", "purchaserequest", "purchaseorder", "receipt", "supplierinvoice", "supplierpayment")]
+    "supplier", "purchaserequest", "purchaseorder", "receipt", "supplierinvoice", "supplierpayment", "supplierdeposit")]
 
 
 def buying_docs(*names):
@@ -86,9 +86,9 @@ ROLES = {
         + stock_docs("openingstock", "goodsreceipt", "costcorrection")
         + ["inventory.post_openingstock", "inventory.post_goodsreceipt", "inventory.post_costcorrection", "inventory.approve_stockcount", "inventory.reverse_stock"]
         + VIEW_BUYING
-        + buying_docs("supplierinvoice", "supplierpayment")
+        + buying_docs("supplierinvoice", "supplierpayment", "supplierdeposit")
         + ["purchasing.approve_supplier", "purchasing.approve_up_to_second_limit", "purchasing.post_supplierinvoice",
-           "purchasing.post_supplierpayment", "purchasing.reverse_purchasing"],
+           "purchasing.post_supplierpayment", "purchasing.post_supplierdeposit", "purchasing.reverse_purchasing"],
     },
     "purchasing": {
         "name": _("Purchasing officer"),

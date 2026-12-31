@@ -6,7 +6,7 @@ purchasing/services.py moves stock, posts to finance or fills in the totals.
 """
 
 from datetime import timedelta
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -17,7 +17,7 @@ from django.utils.translation import gettext_lazy as _
 
 from core.documents import Document, DocumentLine, NumberSequence, Status
 from core.models import BilingualNamed, CompanySettings, CostCenter, Warehouse
-from inventory.models import COST, HOLDS_STOCK, MONEY, QTY
+from inventory.models import COST, HOLDS_STOCK, MONEY, QTY, GoodsReceipt
 from materials.models import Material
 
 ZERO = Decimal("0")
@@ -126,12 +126,21 @@ class PurchaseOrder(PurchaseDocument):
     vat_rate = models.DecimalField(_("VAT %"), max_digits=5, decimal_places=2, default=standard_vat,
                                    validators=[*NOT_NEGATIVE, MaxValueValidator(100)],
                                    help_text=_("0 when the supplier is not registered for VAT."))
+    deposit_percent = models.DecimalField(_("deposit agreed %"), max_digits=5, decimal_places=2, default=ZERO,
+                                          validators=[*NOT_NEGATIVE, MaxValueValidator(100)],
+                                          help_text=_("Part of the total with VAT paid before the goods arrive. 0 if none."))
     net_total = models.DecimalField(_("total before VAT"), **MONEY, default=ZERO, editable=False)
+    store_receipt = models.OneToOneField(GoodsReceipt, null=True, on_delete=models.PROTECT, related_name="purchase_order",
+                                         editable=False, verbose_name=_("goods receipt without an order"))
 
     class Meta(PurchaseDocument.Meta):
         verbose_name = _("purchase order")
         verbose_name_plural = _("3. Purchase orders")
         permissions = [("confirm_purchaseorder", _("Can confirm purchase orders"))]
+
+    @property
+    def with_vat(self):
+        return (self.net_total * (100 + self.vat_rate) / 100).quantize(Decimal("0.01"), ROUND_HALF_UP)
 
 
 class OrderLine(DocumentLine):
@@ -205,7 +214,8 @@ class SupplierInvoice(PurchaseDocument):
     vat = models.DecimalField(_("VAT on the invoice"), **MONEY, default=ZERO, validators=NOT_NEGATIVE)
     paper_total = models.DecimalField(_("total written on the paper invoice"), **MONEY, null=True, validators=NOT_NEGATIVE)
     total = models.DecimalField(_("total"), **MONEY, default=ZERO, editable=False)
-    paid = models.DecimalField(_("paid"), **MONEY, default=ZERO, editable=False)
+    paid = models.DecimalField(_("paid"), **MONEY, default=ZERO, editable=False)   # deposits taken off are included
+    deposit_used = models.DecimalField(_("deposit taken off"), **MONEY, default=ZERO, editable=False)
 
     class Meta(PurchaseDocument.Meta):
         verbose_name = _("supplier invoice")
@@ -288,6 +298,42 @@ class SupplierPayment(PurchaseDocument):
         verbose_name_plural = _("6. Supplier payments")
         permissions = [("post_supplierpayment", _("Can post supplier payments")),
                        ("approve_supplierpayment", _("Can approve large supplier payments"))]
+
+
+class SupplierDeposit(PurchaseDocument):
+    """Money paid on an order before its invoice. The next invoice of the same
+    order takes it off by itself; what is never used is returned by the supplier."""
+
+    PREFIX = "DEP"
+    Method = SupplierPayment.Method
+
+    order = models.ForeignKey(PurchaseOrder, on_delete=models.PROTECT, related_name="deposits", editable=False,
+                              verbose_name=_("purchase order"))
+    method = models.CharField(_("paid from"), max_length=5, choices=Method.choices, default=Method.BANK)
+    reference = models.CharField(_("transfer or cheque number"), max_length=60, blank=True)
+    amount = models.DecimalField(_("amount"), **MONEY, validators=[MinValueValidator(Decimal("0.01"))])
+    used = models.DecimalField(_("taken off invoices"), **MONEY, default=ZERO, editable=False)
+    returned = models.DecimalField(_("returned by the supplier"), **MONEY, default=ZERO, editable=False)
+    returns = models.PositiveSmallIntegerField(default=0, editable=False)   # gives every return its own entry number
+
+    class Meta(PurchaseDocument.Meta):
+        verbose_name = _("supplier deposit")
+        verbose_name_plural = _("7. Supplier deposits")
+        permissions = [("post_supplierdeposit", _("Can post supplier deposits"))]
+        constraints = [models.CheckConstraint(condition=Q(used__gte=0) & Q(returned__gte=0) & Q(
+            amount__gte=models.F("used") + models.F("returned")), name="deposit_never_overused")]
+
+    @property
+    def open_amount(self):
+        return self.amount - self.used - self.returned if self.status == Status.POSTED else ZERO
+
+
+class DepositUse(models.Model):
+    """Which invoice took how much of which deposit. Written only by services."""
+
+    deposit = models.ForeignKey(SupplierDeposit, on_delete=models.PROTECT, related_name="uses")
+    invoice = models.ForeignKey(SupplierInvoice, on_delete=models.PROTECT, related_name="deposit_uses")
+    amount = models.DecimalField(**MONEY)
 
 
 class PaymentLine(DocumentLine):
