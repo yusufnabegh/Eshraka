@@ -1,12 +1,15 @@
 """The controls of the Purchasing chapter of the plan, with Eshraka's own examples."""
 
+import random
 import threading
+from collections import Counter
 from datetime import timedelta
 from decimal import Decimal
 from unittest import skipUnless
 
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.db import connection
+from django.db import connection, transaction
+from django.db.models import F
 from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
 
@@ -30,7 +33,7 @@ class Buying(Base):
         super().prepare()
         for code in ("inventory", "purchasing"):
             ModuleSwitch.objects.update_or_create(code=code, defaults={"enabled": True})
-        self.supplier = Supplier.objects.create(name_ar="أخشاب النيل", approved=True, bank_account="EG1")
+        self.supplier = Supplier.objects.create(name_ar="أخشاب النيل", approved=True, bank_account="EG-1")
         self.other = Supplier.objects.create(name_ar="مورد آخر", approved=True)
 
     def request(self, *lines, by="factory_manager", **fields):
@@ -366,6 +369,77 @@ class DepositTests(Buying, TestCase):
         self.assertEqual(reports.statement_rows(None, {"supplier": self.supplier})[-1][-1], 0)
         self.balanced()
 
+    def test_random_steps_always_agree_with_the_ledger(self):
+        """People do things in any order. Whatever is refused changes nothing, whatever is accepted agrees."""
+        rng, done = random.Random(7), Counter()
+
+        def any_of(model, **where):
+            return rng.choice(list(model.objects.filter(**where)) or [None])
+
+        def order():
+            lines = [(item, D(rng.randint(1, 900000)) / 10000, D(rng.randint(1, 9000000)) / 10000) for item in (self.mdf, self.ply)]
+            doc = self.order(*lines, deposit_percent=rng.choice([0, 30, 100]))
+            doc.lines.update(price_reason="x")
+            self.do(self.do(doc, "confirm", "purchasing"), "approve", "owner")
+
+        def receive(doc):
+            part = rng.choice([D(1), D("0.37")])
+            self.got(doc, *[(line.to_receive * part).quantize(D("0.0001")) for line in doc.lines.all() if line.to_receive])
+
+        def invoice(doc):
+            self.do(doc, "invoice", "accountant")
+            doc, net = doc.go_to, D(0)
+            for line in doc.lines.all():
+                line.unit_price = (line.unit_price * rng.choice([D(1), D("0.9"), D("1.2")])).quantize(D("0.0001"))
+                line.quantity = (line.quantity * rng.choice([D(1), D("0.33")])).quantize(D("0.0001"))
+                line.save()
+                net += services.money(line.quantity * line.unit_price)
+            doc.supplier_number, doc.extra_cost = doc.number, rng.choice([D(0), D("77.77")])
+            doc.vat = services.money((net + doc.extra_cost) * D("0.14"))
+            doc.paper_total = net + doc.extra_cost + doc.vat
+            doc.save()
+            if self.do(doc, "post", "accountant").status == Status.SUBMITTED:
+                self.do(self.do(doc, "accept", "owner", "x"), "post-accepted", "accountant")
+
+        def pay(doc):
+            payment = self.pay((doc, services.money(doc.open_amount * rng.choice([D(1), D("0.4")]))))
+            if self.do(payment, "post", "accountant").status == Status.SUBMITTED:
+                self.do(payment, "approve", "owner")
+
+        def deposit(doc):
+            self.do(doc, "deposit", "accountant")
+            SupplierDeposit.objects.filter(pk=doc.go_to.pk).update(reference="x")
+            if self.do(doc.go_to, "post", "accountant").status == Status.SUBMITTED:
+                self.do(doc.go_to, "approve", "owner")
+
+        def reverse_any():
+            doc = any_of(rng.choice([Receipt, SupplierInvoice, SupplierPayment, SupplierDeposit, MaterialIssue]), status="posted")
+            self.do(doc, "reverse", "accountant", "x")
+
+        steps = {
+            "receive": lambda: receive(any_of(PurchaseOrder, status="approved")),
+            "invoice": lambda: invoice(any_of(PurchaseOrder, status__in=["approved", "closed"])),
+            "pay": lambda: pay(any_of(SupplierInvoice, status="posted", paid__lt=F("total"))),
+            "deposit": lambda: deposit(any_of(PurchaseOrder, status="approved", deposit_percent__gt=0)),
+            "return": lambda: self.do(any_of(SupplierDeposit, status="posted"), "return", "accountant", "x"),
+            "issue": lambda: self.issue(rng.choice([self.mdf, self.ply]), D(rng.randint(1, 400000)) / 10000),
+            "reverse": reverse_any, "order": order,
+            "close": lambda: self.do(any_of(PurchaseOrder, status="approved"), "close", "purchasing", "x"),
+            "cancel": lambda: self.do(any_of(PurchaseOrder, status="approved"), "cancel", "purchasing", "x"),
+        }
+        chances = [*steps, "order", "receive", "receive", "invoice", "invoice", "invoice", "pay", "reverse", "reverse", "issue"]
+        for _i in range(160):
+            name = rng.choice(chances)
+            try:
+                with transaction.atomic():
+                    steps[name]()
+                done[name] += 1
+            except (WorkflowError, AttributeError) as refused:
+                if isinstance(refused, AttributeError) and "NoneType" not in str(refused):
+                    raise   # only "there is no such document yet" is expected
+            self.balanced()
+        self.assertEqual(set(done), set(steps), done)
+
     def test_deposit_limits(self):
         none = self.approved((self.mdf, "1", "1000"))
         self.fails("", none, "deposit", "accountant")                  # no deposit was agreed
@@ -496,7 +570,7 @@ class ScreenTests(Buying, TestCase):
                     response = self.client.get(url)
                     self.assertEqual(response.status_code, 200 if may else 403, (role, url))
                     if not sees:
-                        for secret in ("777.77", "3,888.85", "7,777.70", "EG1", "33.31"):
+                        for secret in ("777.77", "3,888.85", "7,777.70", "EG-1", "33.31"):
                             self.assertNotIn(secret, response.content.decode(), (role, url))
             self.assertEqual(self.client.get(reverse("admin:index")).status_code, 200)
             for report in ("open-orders", "price-history", "supplier-ageing", "payment-plan", "supplier-statement",
@@ -508,7 +582,7 @@ class ScreenTests(Buying, TestCase):
         for query in ("purchaseorder/?net_total__gt=1", "purchaseorder/?deposit_percent__gt=1",
                       "purchaseorder/?deposits__amount__gt=1", "supplier/?bank_account__startswith=EG", "receipt/?total_value__gt=1",
                       "receipt/?order__net_total__gt=1", "receipt/?lines__order_line__unit_price__gt=1",
-                      "purchaseorder/?supplier__bank_account=EG1"):
+                      "purchaseorder/?supplier__bank_account=EG-1"):
             self.assertNotEqual(self.client.get("/admin/purchasing/" + query).status_code, 200, query)
 
     def test_report_numbers(self):

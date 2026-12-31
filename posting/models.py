@@ -76,6 +76,12 @@ DEFAULT_MAPPING = {
 }
 
 
+# Accounts that are compared with the documents behind them. Once used they stay,
+# or the documents and their entries would sit in different accounts.
+COMPARED = {MappingKey.INVENTORY_RAW, MappingKey.INVENTORY_WIP, MappingKey.INVENTORY_FINISHED, MappingKey.INVENTORY_OFFCUTS,
+            MappingKey.GRNI, MappingKey.PAYABLES, MappingKey.SUPPLIER_ADVANCES}
+
+
 class AccountMapping(models.Model):
     key = models.CharField(_("movement"), max_length=40, choices=MappingKey.choices, unique=True)
     account = models.ForeignKey("ledger.Account", on_delete=models.PROTECT, verbose_name=_("account"))
@@ -91,3 +97,9 @@ class AccountMapping(models.Model):
     def clean(self):
         if self.account_id and self.account.is_group:
             raise ValidationError({"account": _("Choose a detail account, not a group account.")})
+        before = AccountMapping.objects.select_related("account").filter(pk=self.pk).first() if self.pk and self.account_id else None
+        if before and before.key in COMPARED and before.account_id != self.account_id:
+            for account in (before.account, self.account):
+                if account.lines.exists():
+                    raise ValidationError({"account": _("Account %(acc)s already has entries, so this mapping cannot change. "
+                                                        "You can still change the name of the account.") % {"acc": account.code}})

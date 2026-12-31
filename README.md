@@ -47,6 +47,9 @@ steps, reports and alerts the same way and does not change the existing ones.
   or item group (screen *Number ranges*), it never changes, and the old code stays searchable.
 - Only `purchasing/services.py` buys, receives against orders, matches invoices and pays. What Eshraka owes always equals
   the supplier accounts (report *Suppliers compared with the accounts*). Prices, limits and tolerances are in Eshraka Settings.
+- `core/tests/test_cycles.py` walks every cycle through the real screens, one sign-in per role, and compares all control
+  accounts after every press. A new module adds its cycle there.
+- `core/guards.py` lets a module lock a setup field (kind of a warehouse, unit of an item) once documents depend on it.
 - `core/tests/test_translations.py` fails when a new text has no Arabic translation.
 
 ### Finance posting layer

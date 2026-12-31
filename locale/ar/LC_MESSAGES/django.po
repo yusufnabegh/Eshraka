@@ -2436,3 +2436,18 @@ msgstr "أخشاب وأقمشة وإكسسوارات وغيرها"
 
 msgid "Drafts"
 msgstr "مسودات"
+
+msgid "Stock has already moved in this warehouse, so its kind cannot change. Add a new warehouse and transfer the stock."
+msgstr "تمت حركات مخزون في هذا المخزن، لذلك لا يمكن تغيير نوعه. أضف مخزنًا جديدًا وحوّل إليه الرصيد."
+
+msgid "Material was already issued here, so the kind cannot change. Close this one and add a new one."
+msgstr "تم صرف خامات هنا، لذلك لا يمكن تغيير النوع. أغلق هذا السجل وأضف سجلًا جديدًا."
+
+msgid "This item already has stock movements in its confirmed unit, so the unit cannot change. Add a new item instead."
+msgstr "لهذا الصنف حركات مخزون بوحدته المؤكدة، لذلك لا يمكن تغيير الوحدة. أضف صنفًا جديدًا بدلًا من ذلك."
+
+msgid "This account already has entries, so this cannot change. Add a new account instead."
+msgstr "على هذا الحساب قيود، لذلك لا يمكن تغيير هذا. أضف حسابًا جديدًا بدلًا من ذلك."
+
+msgid "Account %(acc)s already has entries, so this mapping cannot change. You can still change the name of the account."
+msgstr "على الحساب %(acc)s قيود، لذلك لا يمكن تغيير هذا الربط. يمكنك تغيير اسم الحساب فقط."
