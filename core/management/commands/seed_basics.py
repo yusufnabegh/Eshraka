@@ -4,6 +4,7 @@ and item groups. Safe to run again: existing codes are left as they are."""
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
+from core.numbering import NumberRange, seed_ranges
 from core.models import CompanySettings, CostCenter, ItemGroup, UnitOfMeasure, Warehouse
 
 COST_CENTERS = [
@@ -72,4 +73,5 @@ class Command(BaseCommand):
         for model, rows in ((UnitOfMeasure, UNITS), (ItemGroup, ITEM_GROUPS)):
             for code, ar, en in rows:
                 model.objects.get_or_create(code=code, defaults={"name_ar": ar, "name_en": en})
+        seed_ranges(NumberRange, ItemGroup)
         self.stdout.write(self.style.SUCCESS("Starting lists loaded."))

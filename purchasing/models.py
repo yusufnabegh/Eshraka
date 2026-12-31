@@ -15,8 +15,9 @@ from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
-from core.documents import Document, DocumentLine, NumberSequence, Status
-from core.models import BilingualNamed, CompanySettings, CostCenter, Warehouse
+from core.documents import Document, DocumentLine, Status
+from core.models import CompanySettings, CostCenter, Warehouse
+from core.numbering import Numbered
 from inventory.models import COST, HOLDS_STOCK, MONEY, QTY, GoodsReceipt
 from materials.models import Material
 
@@ -25,14 +26,20 @@ POSITIVE = [MinValueValidator(Decimal("0.0001"))]
 NOT_NEGATIVE = [MinValueValidator(ZERO)]
 
 
-class Supplier(BilingualNamed):
+class Supplier(Numbered):
     """Nothing can be ordered from, or paid to, a supplier the accountant has
     not approved. Changing the name, tax number or bank account needs approval
     again, so payments cannot be quietly redirected."""
 
+    RANGE = "supplier"
     GUARDED = ("name_ar", "tax_number", "bank_account")
 
-    code = models.CharField(_("code"), max_length=30, unique=True, blank=True, help_text=_("Leave empty for the next number."))
+    class Kind(models.TextChoices):
+        LOCAL = "local", _("Local supplier")
+        FOREIGN = "foreign", _("Foreign supplier")
+        SERVICE = "service", _("Service supplier or subcontractor")
+
+    kind = models.CharField(_("supplier type"), max_length=10, choices=Kind.choices, default=Kind.LOCAL)
     tax_number = models.CharField(_("tax registration number"), max_length=50, blank=True)
     phone = models.CharField(_("phone"), max_length=50, blank=True)
     address = models.CharField(_("address"), max_length=300, blank=True)
@@ -45,14 +52,15 @@ class Supplier(BilingualNamed):
     changed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.PROTECT, related_name="+",
                                    editable=False, verbose_name=_("last changed by"))
 
-    class Meta(BilingualNamed.Meta):
+    class Meta(Numbered.Meta):
         verbose_name = _("supplier")
         verbose_name_plural = _("1. Suppliers")
         permissions = [("approve_supplier", _("Can approve suppliers"))]
 
+    def range_key(self):
+        return self.kind, None
+
     def save(self, *args, **kwargs):
-        if not self.code:
-            self.code = NumberSequence.next("SUP", 0).replace("SUP-0-", "SUP-")
         if self.pk and self.approved:
             before = Supplier.objects.filter(pk=self.pk, approved=True).values(*self.GUARDED).first()
             if before and any(before[name] != getattr(self, name) for name in self.GUARDED):

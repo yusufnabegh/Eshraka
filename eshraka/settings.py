@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "materials",
     "inventory",
     "purchasing",
+    "sales",
     "features",
 ]
 

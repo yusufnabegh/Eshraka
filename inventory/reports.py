@@ -23,7 +23,7 @@ def warehouses():
 
 def _matching(qs, words, prefix="item__"):
     if words:
-        qs = qs.filter(Q(**{f"{prefix}code__icontains": words}) | Q(**{f"{prefix}name_ar__icontains": words})
+        qs = qs.filter(Q(**{f"{prefix}code__icontains": words}) | Q(**{f"{prefix}old_code__iexact": words}) | Q(**{f"{prefix}name_ar__icontains": words})
                        | Q(**{f"{prefix}name_en__icontains": words}))
     return qs
 

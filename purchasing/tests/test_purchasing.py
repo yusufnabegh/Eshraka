@@ -551,9 +551,9 @@ class ScreenTests(Buying, TestCase):
 
     def test_supplier_is_approved_by_someone_else(self):
         self.client.force_login(self.users["purchasing"])
-        self.client.post(reverse("admin:purchasing_supplier_add"), {"name_ar": "جديد", "payment_days": "15", "active": "on"})
+        self.client.post(reverse("admin:purchasing_supplier_add"), {"name_ar": "جديد", "kind": "local", "payment_days": "15", "active": "on"})
         new = Supplier.objects.get(name_ar="جديد")
-        self.assertEqual((new.approved, new.changed_by, new.code[:4]), (False, self.users["purchasing"], "SUP-"))
+        self.assertEqual((new.approved, new.changed_by, new.code[:2]), (False, self.users["purchasing"], "50"))
         approve = {"action": "approve_selected", "_selected_action": [new.pk]}
         changelist = reverse("admin:purchasing_supplier_changelist")
         self.client.post(changelist, approve)

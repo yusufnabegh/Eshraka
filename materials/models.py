@@ -15,10 +15,13 @@ from django.db.models.signals import pre_save
 from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
 
-from core.models import BilingualNamed, ItemGroup, UnitOfMeasure
+from core.models import ItemGroup, UnitOfMeasure
+from core.numbering import Numbered
 
 
-class Material(BilingualNamed):
+class Material(Numbered):
+    RANGE = "material"
+
     class Usage(models.TextChoices):
         ACTIVE = "active", _("Used in 2026")
         IDLE = "idle", _("In stock, not used in 2026")
@@ -64,11 +67,14 @@ class Material(BilingualNamed):
     original_name = models.CharField(_("name in the old Excel"), max_length=250, blank=True)
     source = models.CharField(_("place in the old Excel"), max_length=100, blank=True)
 
+    def range_key(self):
+        return ("product", None) if self.kind == self.Kind.PRODUCT else ("other", self.group if self.group_id else None)
+
     @property
     def buying_unit(self):
         return self.purchase_unit or self.unit
 
-    class Meta(BilingualNamed.Meta):
+    class Meta(Numbered.Meta):
         verbose_name = _("material")
         verbose_name_plural = _("materials")
         permissions = [

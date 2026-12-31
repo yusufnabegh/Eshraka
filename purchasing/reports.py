@@ -49,7 +49,7 @@ def price_rows(request, f):
         "order_line__item", "document__order__supplier")
     words = f.get("item")
     if words:
-        qs = qs.filter(Q(order_line__item__code__icontains=words) | Q(order_line__item__name_ar__icontains=words))
+        qs = qs.filter(Q(order_line__item__code__icontains=words) | Q(order_line__item__old_code__iexact=words) | Q(order_line__item__name_ar__icontains=words))
     if f.get("supplier"):
         qs = qs.filter(document__order__supplier=f["supplier"])
     rows, before = [], {}

@@ -19,12 +19,12 @@ from .models import (InvoiceFile, InvoiceLine, OrderLine, PaymentLine, PurchaseO
 @admin.register(Supplier)
 class SupplierAdmin(ModuleGatedAdmin, NamedAdmin):
     module_code = "purchasing"
-    list_display = ("code", "name_ar", "phone", "payment_days", "approved", "active")
-    list_filter = ("approved", "active")
-    search_fields = ("code", "name_ar", "name_en", "tax_number", "phone")
-    fields = ("code", "name_ar", "name_en", "tax_number", "phone", "address", "bank_account", "payment_days", "notes",
+    list_display = ("code", "name_ar", "kind", "phone", "payment_days", "old_code", "approved", "active")
+    list_filter = ("kind", "approved", "active")
+    search_fields = ("code", "old_code", "name_ar", "name_en", "tax_number", "phone")
+    fields = ("code", "kind", "name_ar", "name_en", "tax_number", "phone", "address", "bank_account", "payment_days", "old_code", "notes",
               "active", "approved", "approved_by", "changed_by")
-    readonly_fields = ("approved", "approved_by", "changed_by")
+    readonly_fields = ("code", "approved", "approved_by", "changed_by")
     actions = ["approve_selected"]
 
     def get_fields(self, request, obj=None):

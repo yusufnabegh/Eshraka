@@ -215,3 +215,6 @@ class PasswordStatus(models.Model):
 
 
 from .documents import NumberSequence  # noqa: E402,F401  (a table that belongs to core)
+
+
+from . import numbering  # noqa: E402,F401  (its NumberRange table belongs to this app)
