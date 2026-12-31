@@ -6,6 +6,8 @@ the accounts."""
 from decimal import Decimal
 from html.parser import HTMLParser
 
+from django.apps import apps
+from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.db import transaction
@@ -13,8 +15,11 @@ from django.db.models import Sum
 from django.test import Client, TestCase
 from django.urls import reverse
 
+from core import launchpad
+from core.document_admin import COST_COLUMNS, DocumentAdmin
 from core.documents import Status
 from core.home import for_user
+from core.reports import visible_to
 from core.models import UnitOfMeasure
 from features.models import ModuleSwitch
 from inventory.models import (CostObjectMaterial, MaterialIssue, MaterialReturn, OffcutReturn, OpeningStock,
@@ -468,3 +473,59 @@ class LinksStayTests(Screens, TestCase):
         invoice = self.last(SupplierInvoice)
         self.press("purchasing", invoice, "accept", "fine", refused="approved by the factory manager")
         self.press("factory_manager", invoice, "accept", "supplier swapped the prices")
+
+
+class CostsStayHiddenTests(Screens, TestCase):
+    """Every page of every screen, opened by typing its address, by everyone who may not see costs."""
+
+    def pages_of(self, model, page):
+        name = f"admin:{model._meta.app_label}_{model._meta.model_name}"
+        addresses = [reverse(f"{name}_changelist"), reverse(f"{name}_add")]
+        for record in model._base_manager.order_by("-pk")[:5]:
+            addresses += [reverse(f"{name}_{kind}", args=[record.pk]) for kind in ("change", "history", "delete")]
+            if isinstance(page, DocumentAdmin):
+                addresses.append(reverse(f"{name}_print", args=[record.pk]))
+        return addresses
+
+    def test_no_page_shows_a_cost(self):
+        self.set_up_master_data()
+        self.mdf.purchase_price = D("1313.13")
+        self.mdf.save()
+        order = self.new_order((self.mdf, "10", "1234.56"), deposit_percent="40")
+        self.press("accountant", order, "deposit")
+        self.fill("accountant", screen(self.last(SupplierDeposit)), "_step-post", reference="CHQ")
+        self.receive_goods(order, "10")
+        self.pay_invoice(self.enter_invoice(order, "S-1"))
+        self.issue(self.mdf, "3")
+        self.fill("storekeeper", screen(ScrapNote, "add"), "_step-submit",
+                  [{"item": self.mdf, "quantity": "1", "scrap_reason": ScrapReason.values[0]}], cost_center=self.job)
+        self.fill("storekeeper", screen(StockCount, "add"), "_step-prepare")
+        self.fill("storekeeper", screen(self.last(StockCount)), "_step-finish", [{"counted": "5"}])
+        self.fill("factory_manager", screen(PurchaseRequest, "add"), "_step-submit", [{"item": self.mdf, "quantity": "7"}], for_stock="on")
+
+        secrets, card_prices = set(), set()
+        for model in apps.get_models():
+            for field in model._meta.concrete_fields:
+                if field.name in COST_COLUMNS | {"debit", "credit", "balance_value", "received_value", "invoiced_value"}:
+                    into = card_prices if model is Material else secrets
+                    into.update(abs(v) for v in model._base_manager.values_list(field.name, flat=True) if v)
+        secrets.add(D("1234.56"))
+        looked = 0
+        for role in self.users:
+            user = get_user_model().objects.get(username=role)      # without remembered permissions
+            if user.has_perm("inventory.view_stock_value"):
+                continue
+            hidden = {f"{v:.2f}" for v in secrets | (set() if user.has_perm("materials.view_material_price") else card_prices) if v > 100}
+            plain_pages = [reverse("admin:index"), reverse("reports"), *(reverse("space", args=[key]) for key in launchpad._SPACES)]
+            plain_pages += [reverse("report", args=[r.key]) for r in visible_to(user)]
+            for model, page in [(None, None), *admin.site._registry.items()]:
+                addresses = plain_pages if model is None else self.pages_of(model, page)
+                for address in addresses:
+                    response = self.people[role].get(address, follow=True)
+                    if response.status_code != 200:
+                        continue
+                    looked += 1
+                    text = response.content.decode().replace(",", "")
+                    with self.subTest(role=role, address=address):
+                        self.assertEqual([s for s in hidden if s in text], [])
+        self.assertGreater(looked, 150)
