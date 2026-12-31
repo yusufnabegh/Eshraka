@@ -118,7 +118,9 @@ def import_materials(file):
     units = {u.name_ar: u for u in UnitOfMeasure.objects.all()}
     by_code = {u.code: u for u in units.values()}
     units.update({alias: by_code[code] for alias, code in UNIT_ALIASES.items() if code in by_code})
-    existing = {m.code: m for m in Material.objects.all()}
+    materials = list(Material.objects.all())
+    existing = {m.code: m for m in materials}
+    existing.update({m.old_code: m for m in materials if m.old_code})   # the file has the old codes
     result = Result()
     for r in records:
         code = _text(r["code"])
@@ -151,7 +153,7 @@ def import_materials(file):
         except ValueError:
             stock = None
         Material.objects.create(
-            code=code[:30], name_ar=_text(r["name"])[:200], group=group, material_type=_text(r["type"])[:120],
+            old_code=code[:30], name_ar=_text(r["name"])[:200], group=group, material_type=_text(r["type"])[:120],
             unit=unit, unit_assumed=unit is None or "assumed" in _text(r["unit_source"]),
             thickness=_text(r["thickness"])[:30], width=_text(r["width"])[:30], length=_text(r["length"])[:30],
             color_code=_text(r["color"])[:40], client_name=_text(r["client"])[:100], purchase_price=price,

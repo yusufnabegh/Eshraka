@@ -29,12 +29,12 @@ def blank_sheet(rows, with_cost):
     sheet = book.active
     sheet.sheet_view.rightToLeft = get_language_bidi()
     sheet.append(["Code / الكود", "Item / الصنف", "Unit / الوحدة", "Quantity / الكمية"]
-                 + (["Cost / التكلفة"] if with_cost else []))
+                 + (["Cost / التكلفة"] if with_cost else []) + ["Old code / الكود القديم"])
     for item, quantity, cost in rows:
         name = item.name_ar
         sheet.append([item.code, "'" + name if name[:1] in "=+-@" else name, item.unit.name_ar if item.unit else "", quantity]
-                     + ([cost] if with_cost else []))
-    for column, width in zip("ABCDE", (16, 55, 14, 14, 14)):
+                     + ([cost] if with_cost else []) + [item.old_code])
+    for column, width in zip("ABCDEF", (16, 55, 14, 14, 14, 14)):
         sheet.column_dimensions[column].width = width
     for cell in sheet[1]:
         cell.font = Font(bold=True)
@@ -69,7 +69,9 @@ def read_sheet(file):
     if "code" not in head or "quantity" not in head:
         raise WorkflowError(_("The file needs the columns Code and Quantity. Download the sheet from this screen first."))
     at = {name: head.index(name) for name in ("code", "quantity", "cost") if name in head}
-    items = {m.code: m for m in Material.objects.filter(active=True)}
+    active = list(Material.objects.filter(active=True))
+    items = {m.old_code: m for m in active if m.old_code}   # files made before the number ranges still work
+    items.update({m.code: m for m in active})
     result, seen, problems = [], set(), []
     for number, row in enumerate(rows, 2):
         if number > MAX_ROWS:
@@ -87,11 +89,11 @@ def read_sheet(file):
             continue
         if code not in items:
             problems.append(_("row %(row)d: unknown code %(code)s") % {"row": number, "code": code[:40]})
-        elif code in seen:
+        elif items[code].pk in seen:
             problems.append(_("row %(row)d: %(code)s is repeated") % {"row": number, "code": code})
         else:
             result.append((items[code], quantity, cost))
-        seen.add(code)
+            seen.add(items[code].pk)
     if problems:
         raise WorkflowError(_("Nothing was loaded. %(problems)s") % {"problems": "; ".join(problems[:10])})
     if not result:

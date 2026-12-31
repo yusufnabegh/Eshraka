@@ -71,12 +71,12 @@ class MaterialsTests(TestCase):
 
     def test_second_import_fills_empty_prices_only(self):
         import_materials(workbook(row("T-1"), row("T-2", price=10)))
-        Material.objects.filter(code="T-1").update(name_ar="اسم مصحح")
+        Material.objects.filter(old_code="T-1").update(name_ar="اسم مصحح")
         result = import_materials(workbook(row("T-1", price=7), row("T-2", price=99), row("T-3")))
         self.assertEqual((result.created, result.prices_filled, result.unchanged), (1, 1, 1))
-        one = Material.objects.get(code="T-1")
+        one = Material.objects.get(old_code="T-1")
         self.assertEqual((one.name_ar, one.purchase_price), ("اسم مصحح", 7))
-        self.assertEqual(Material.objects.get(code="T-2").purchase_price, 10)
+        self.assertEqual(Material.objects.get(old_code="T-2").purchase_price, 10)
 
     def test_unreadable_or_negative_price_is_reported_and_left_blank(self):
         result = import_materials(workbook(row("T-1", price="غالي"), row("T-2", price=-1), row("T-3", price="NaN")))
@@ -131,13 +131,13 @@ class MaterialsTests(TestCase):
         rows = [row(f"T-{n}", price=9, **guess) for n in range(1, 5)] + [row("T-5", **guess)]
         result = import_materials(workbook(*rows, estimated=True))
         self.assertEqual((result.created, result.prices_filled, result.unchanged), (1, 2, 2))
-        state = lambda code: Material.objects.values_list("purchase_price", "price_estimated", "price_basis").get(code=code)
+        state = lambda code: Material.objects.values_list("purchase_price", "price_estimated", "price_basis").get(old_code=code)
         self.assertEqual(state("T-1"), (9, True, "Low: Shop average"))
         self.assertEqual(state("T-2"), (50, False, ""))          # a real price is never replaced by an estimate
         self.assertEqual(state("T-4"), (9, True, "Low: Shop average"))
         self.assertEqual(state("T-5"), (None, False, ""))
         self.client.force_login(self.admin)
-        self.assertEqual([m.code for m in self.client.get(reverse(LIST), {"price": "estimated"}).context["cl"].queryset],
+        self.assertEqual([m.old_code for m in self.client.get(reverse(LIST), {"price": "estimated"}).context["cl"].queryset],
                          ["T-1", "T-3", "T-4"])
         # The real file wins, even when the real price equals the estimate; an empty cell changes nothing.
         import_materials(workbook(row("T-1", price=12), row("T-3", price=9), row("T-4")))
@@ -145,10 +145,10 @@ class MaterialsTests(TestCase):
         self.assertEqual(state("T-3"), (9, False, ""))
         self.assertTrue(state("T-4")[1])
         # So does a price typed on the card.
-        m = Material.objects.get(code="T-4")
+        m = Material.objects.get(old_code="T-4")
         url = reverse("admin:materials_material_change", args=[m.pk])
         self.assertContains(self.client.get(url), "Shop average")
-        data = {"code": m.code, "name_ar": m.name_ar, "kind": m.kind, "group": m.group_id, "active": "on",
+        data = {"old_code": m.old_code, "name_ar": m.name_ar, "kind": m.kind, "group": m.group_id, "active": "on",
                 "purchase_factor": "1"}
         self.client.post(url, {**data, "purchase_price": "9.0000"})
         self.assertTrue(state("T-4")[1])
@@ -166,7 +166,7 @@ class MaterialsTests(TestCase):
         import_materials(workbook(row("T-1"), row("T-2", price=3)))
         self.client.force_login(self.admin)
         response = self.client.get(reverse(LIST), {"price": "missing"})
-        self.assertEqual([m.code for m in response.context["cl"].queryset], ["T-1"])
+        self.assertEqual([m.old_code for m in response.context["cl"].queryset], ["T-1"])
         ids = list(Material.objects.values_list("pk", flat=True))
         for action in ("mark_checked", "confirm_unit"):
             self.client.post(reverse(LIST), {"action": action, "_selected_action": ids})

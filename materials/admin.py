@@ -66,9 +66,9 @@ class DuplicateFilter(admin.SimpleListFilter):
 class MaterialAdmin(admin.ModelAdmin):
     change_list_template = "admin/materials/material/change_list.html"
     list_per_page = 50
-    search_fields = ("code", "name_ar", "name_en", "color_code", "original_name")
+    search_fields = ("code", "old_code", "name_ar", "name_en", "color_code", "original_name")
     list_select_related = ("group", "unit")
-    readonly_fields = ("price_status", "old_stock", "original_name", "source")
+    readonly_fields = ("code", "price_status", "old_stock", "original_name", "source")
     actions = ("mark_checked", "confirm_unit")
 
     @admin.display(description=_("stock in the old Excel"), ordering="reference_stock")
@@ -104,7 +104,7 @@ class MaterialAdmin(admin.ModelAdmin):
 
     def get_list_display(self, request):
         price = ("price",) if self.sees_price(request) else ()
-        return ("code", "name_ar", "group", "unit", "unit_assumed", "old_stock", *price,
+        return ("code", "old_code", "name_ar", "group", "unit", "unit_assumed", "old_stock", *price,
                 "possible_duplicates", "reviewed")
 
     def get_list_filter(self, request):
@@ -114,7 +114,7 @@ class MaterialAdmin(admin.ModelAdmin):
     def get_fieldsets(self, request, obj=None):
         price = [(_("Price"), {"fields": ("purchase_price", "price_status")})] if self.sees_price(request) else []
         return [
-            (None, {"fields": ("code", "name_ar", "name_en", "kind", "group", "material_type", "active")}),
+            (None, {"fields": ("code", "name_ar", "name_en", "kind", "group", "material_type", "old_code", "active")}),
             (_("Unit and size"), {"fields": ("unit", "unit_assumed", "purchase_unit", "purchase_factor", "thickness", "width", "length", "color_code")}),
             (_("Stock"), {"fields": ("reorder_level",)}),
             *price,

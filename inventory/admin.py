@@ -23,7 +23,7 @@ class StockBalanceAdmin(HidesCosts, ModuleGatedAdmin, admin.ModelAdmin):
     list_display = ("item", "warehouse", "on_hand", "unit", "average", "stock_value")
     list_filter = ("warehouse", "item__kind", "item__group")
     list_select_related = ("item__unit", "warehouse")
-    search_fields = ("item__code", "item__name_ar", "item__name_en")
+    search_fields = ("item__code", "item__old_code", "item__name_ar", "item__name_en")
     list_display_links = None
 
     def get_list_display(self, request):

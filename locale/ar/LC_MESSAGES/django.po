@@ -2162,3 +2162,105 @@ msgstr "إذن استلام بدون أمر شراء"
 
 msgid "Can post supplier deposits"
 msgstr "يمكنه ترحيل الدفعات المقدمة للموردين"
+
+msgid "number range"
+msgstr "نطاق أرقام"
+
+msgid "last number given"
+msgstr "آخر رقم مستخدم"
+
+msgid "numbers left"
+msgstr "الأرقام المتبقية"
+
+msgid "used for"
+msgstr "يستخدم لـ"
+
+msgid "from number"
+msgstr "من رقم"
+
+msgid "to number"
+msgstr "إلى رقم"
+
+msgid "number ranges"
+msgstr "نطاقات الأرقام"
+
+msgid "old number"
+msgstr "الرقم القديم"
+
+msgid "Supplier"
+msgstr "مورد"
+
+msgid "Customer"
+msgstr "عميل"
+
+msgid "All others"
+msgstr "كل ما عدا ذلك"
+
+msgid "One item group"
+msgstr "مجموعة أصناف واحدة"
+
+msgid "Finished products"
+msgstr "منتجات تامة"
+
+msgid "Local supplier"
+msgstr "مورد محلي"
+
+msgid "Foreign supplier"
+msgstr "مورد أجنبي"
+
+msgid "Service supplier or subcontractor"
+msgstr "مورد خدمات أو مقاول باطن"
+
+msgid "Person"
+msgstr "فرد"
+
+msgid "Only when the type is one item group."
+msgstr "فقط إذا كان النوع مجموعة أصناف واحدة."
+
+msgid "The number on paper cards and old Excel files. You can search by it."
+msgstr "الرقم المكتوب على الكروت الورقية وملفات إكسل القديمة. يمكنك البحث به."
+
+msgid "There is already a range for this. Change that one instead."
+msgstr "يوجد نطاق أرقام لهذا بالفعل. عدّله بدلًا من إضافة نطاق جديد."
+
+msgid "The number range is full. Ask the system administrator to extend it."
+msgstr "نطاق الأرقام ممتلئ. اطلب من مدير النظام توسيعه."
+
+msgid "This type does not belong to what the range is used for."
+msgstr "هذا النوع لا يناسب استخدام النطاق."
+
+msgid "Choose an item group exactly when the type is one item group."
+msgstr "اختر مجموعة أصناف فقط إذا كان النوع مجموعة أصناف واحدة."
+
+msgid "The range must go up, and both numbers must have the same number of digits."
+msgstr "يجب أن يكون الرقم الأخير أكبر، وأن يتساوى عدد خانات الرقمين."
+
+msgid "These numbers overlap with: %(range)s"
+msgstr "هذه الأرقام تتداخل مع: %(range)s"
+
+msgid "Number ranges that are almost full"
+msgstr "نطاقات أرقام أوشكت على الامتلاء"
+
+msgid "supplier type"
+msgstr "نوع المورد"
+
+msgid "customer type"
+msgstr "نوع العميل"
+
+msgid "customer"
+msgstr "عميل"
+
+msgid "1. Customers"
+msgstr "١. العملاء"
+
+msgid "Sales"
+msgstr "المبيعات"
+
+msgid "There is no number range for this. Ask the system administrator to add one."
+msgstr "لا يوجد نطاق أرقام لهذا. اطلب من مدير النظام إضافته."
+
+msgid "The number range is full: %(range)s. Ask the system administrator to extend it."
+msgstr "نطاق الأرقام ممتلئ: %(range)s. اطلب من مدير النظام توسيعه."
+
+msgid "Company or organisation"
+msgstr "شركة"

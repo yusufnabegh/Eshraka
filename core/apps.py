@@ -8,8 +8,14 @@ class CoreConfig(AppConfig):
     verbose_name = _("Core and settings")
 
     def ready(self):
-        from . import audit, passwords
-        from .models import CompanySettings, CostCenter, ItemGroup, UnitOfMeasure, Warehouse
+        from django.urls import reverse
 
-        audit.track(CompanySettings, CostCenter, Warehouse, UnitOfMeasure, ItemGroup)
+        from . import audit, home, passwords
+        from .models import CompanySettings, CostCenter, ItemGroup, UnitOfMeasure, Warehouse
+        from .numbering import NumberRange
+
+        audit.track(CompanySettings, CostCenter, Warehouse, UnitOfMeasure, ItemGroup, NumberRange)
         passwords.connect()
+        home.register(home.Alert(
+            "number-ranges", _("Number ranges that are almost full"), "core.change_numberrange", "",
+            lambda user: (sum(r.nearly_full for r in NumberRange.objects.all()), reverse("admin:core_numberrange_changelist"))))

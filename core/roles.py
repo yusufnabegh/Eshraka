@@ -16,6 +16,7 @@ from django.utils.translation import gettext_lazy as _
 VIEW_SETUP = [
     "core.view_costcenter", "core.view_warehouse", "core.view_unitofmeasure", "core.view_itemgroup",
 ]
+EDIT_RANGES = ["core.view_numberrange", "core.add_numberrange", "core.change_numberrange"]
 EDIT_SETUP = [
     "core.add_costcenter", "core.change_costcenter",
     "core.add_warehouse", "core.change_warehouse",
@@ -65,6 +66,7 @@ ROLES = {
         + VIEW_STOCK
         + STOCK_VALUE
         + ["inventory.approve_stockcount", "inventory.approve_large_stockcount", "inventory.post_costcorrection"]
+        + ["core.view_numberrange", "sales.view_customer"]
         + VIEW_BUYING
         + ["purchasing.approve_any_amount", "purchasing.approve_supplierpayment", "purchasing.accept_difference"],
     },
@@ -72,7 +74,8 @@ ROLES = {
         "name": _("Accountant"),
         "perms": VIEW_SETUP + VIEW_FINANCE + EDIT_MATERIALS + MATERIAL_PRICES + [
             "core.view_companysettings",
-            "core.add_costcenter", "core.change_costcenter",
+            "core.add_costcenter", "core.change_costcenter", "core.view_numberrange",
+            "sales.view_customer", "sales.change_customer",
             "ledger.add_account", "ledger.change_account",
             "ledger.add_journalentry", "ledger.change_journalentry",
             "ledger.delete_journalentry",   # drafts only: a posted entry can never be deleted
@@ -130,19 +133,20 @@ ROLES = {
     },
     "sales": {
         "name": _("Sales / Showroom"),
-        "perms": ["core.view_costcenter", "core.view_warehouse", "core.view_itemgroup"],
+        "perms": ["core.view_costcenter", "core.view_warehouse", "core.view_itemgroup", "sales.view_customer",
+                  "sales.add_customer", "sales.change_customer"],
     },
     "project_manager": {
         "name": _("Project manager / Designer"),
         "perms": ["core.view_costcenter", "core.view_warehouse", "core.view_itemgroup", "core.view_unitofmeasure"]
         + VIEW_MATERIALS
-        + ["inventory.view_stockbalance", "inventory.view_materialissue", "inventory.view_materialreturn"]
+        + ["sales.view_customer", "inventory.view_stockbalance", "inventory.view_materialissue", "inventory.view_materialreturn"]
         + buying_docs("purchaserequest")
         + ["purchasing.view_purchaseorder"],
     },
     "system_admin": {
         "name": _("System administrator"),
-        "perms": VIEW_SETUP + EDIT_SETUP + EDIT_MATERIALS + MATERIAL_PRICES + [
+        "perms": VIEW_SETUP + EDIT_SETUP + EDIT_RANGES + EDIT_MATERIALS + MATERIAL_PRICES + [
             "materials.import_material",
             "core.view_companysettings", "core.change_companysettings", "core.view_auditlog",
             "auth.view_user", "auth.add_user", "auth.change_user", "auth.view_group",

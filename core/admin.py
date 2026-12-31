@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.utils.translation import gettext_lazy as _
 
 from .models import AuditLog, CompanySettings, CostCenter, ItemGroup, UnitOfMeasure, Warehouse
+from .numbering import NumberRange
 
 admin.site.site_header = _("Eshraka ERP")
 admin.site.site_title = _("Eshraka ERP")
@@ -70,6 +71,34 @@ class UnitOfMeasureAdmin(NamedAdmin):
 @admin.register(ItemGroup)
 class ItemGroupAdmin(NamedAdmin):
     list_display = ("code", "name_ar", "name_en", "parent", "active")
+
+
+@admin.register(NumberRange)
+class NumberRangeAdmin(admin.ModelAdmin):
+    list_display = ("name", "first", "last", "last_given", "left")
+    list_filter = ("object",)
+    list_select_related = ("group",)
+    fields = ("object", "category", "group", "first", "last", "last_given", "left")
+    readonly_fields = ("last_given", "left")
+
+    def get_readonly_fields(self, request, obj=None):
+        # What a range is for stays fixed; only its numbers can change.
+        return self.readonly_fields + (("object", "category", "group") if obj else ())
+
+    @admin.display(description=_("number range"), ordering="first")
+    def name(self, obj):
+        return f"{obj.get_object_display()} - {obj.group or obj.get_category_display()}"
+
+    @admin.display(description=_("last number given"))
+    def last_given(self, obj):
+        return str(obj.current) if obj.current else "-"
+
+    @admin.display(description=_("numbers left"))
+    def left(self, obj):
+        return obj.left if obj.pk else "-"
+
+    def has_delete_permission(self, request, obj=None):
+        return (obj is None or not obj.current) and super().has_delete_permission(request, obj)
 
 
 @admin.register(AuditLog)
