@@ -31,6 +31,16 @@ class StaffUseTests(Base, TestCase):
                     response = self.client.get(reverse(f"admin:{screen}_changelist"), {lookup: "1"})
                     self.assertEqual(response.status_code, 200 if allowed else 400)
 
+    def test_one_balance_hides_its_value_from_the_storekeeper(self):
+        balance = StockBalance.objects.create(item=self.mdf, warehouse=self.raw, quantity=10, value=Decimal("7654.30"))
+        url = reverse("admin:inventory_stockbalance_change", args=[balance.pk])
+        for role, sees in (("storekeeper", False), ("accountant", True)):
+            with self.subTest(role=role):
+                self.client.force_login(self.users[role])
+                page = self.client.get(url).content.decode().replace(",", "")
+                self.assertEqual("7654.3" in page, sees)
+                self.assertEqual("765.43" in page, sees)
+
     def _entry(self):
         accounts = [Account.objects.get(code=code) for code in ("5304", "1120")]
         return ledger.create_draft(date=self.today, memo="Bank fee", user=self.users["accountant"], lines=[

@@ -25,9 +25,14 @@ class StockBalanceAdmin(HidesCosts, ModuleGatedAdmin, admin.ModelAdmin):
     list_select_related = ("item__unit", "warehouse")
     search_fields = ("item__code", "item__old_code", "item__name_ar", "item__name_en")
     list_display_links = None
+    fields = readonly_fields = list_display
 
     def get_list_display(self, request):
         return self.without_costs(request, self.list_display)
+
+    def get_fields(self, request, obj=None):
+        """No list links here, but the address can still be typed."""
+        return self.without_costs(request, self.fields)
 
     def get_queryset(self, request):
         return super().get_queryset(request).filter(quantity__gt=0)
