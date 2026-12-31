@@ -80,6 +80,7 @@ def perform(doc, key, user, reason=""):
     if step.needs_reason and not reason:
         raise WorkflowError(_("Write the reason first."))
     message = step.func(fresh, user, reason)
+    doc.go_to = getattr(fresh, "go_to", None)   # a step may open the next document it made
     AuditLog.objects.create(user=user, action=AuditLog.Action.UPDATE, model=type(doc)._meta.label,
                             object_id=str(doc.pk),
                             summary=f"{fresh.number}: {key} → {fresh.status}" + (f" ({reason})" if reason else ""))

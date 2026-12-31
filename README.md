@@ -15,6 +15,7 @@ materials/   materials list (item cards) and the Excel import, on Test only; est
 posting/     finance posting layer: turns business events into balanced journal entries
   rules/     one file per business area: purchasing, stock, manufacturing, sales, projects, subcontracting
 inventory/   stock documents (opening, receipts, issues, returns, offcuts, scrap, transfers, counts), stock reports
+purchasing/  suppliers, purchase requests, orders, receipts, supplier invoices, payments, purchasing reports
 locale/ar/   Arabic translations
 docker/      start-up and daily backup scripts
 ```
@@ -39,6 +40,8 @@ steps, reports and alerts the same way and does not change the existing ones.
 - Only `inventory/services.py` changes stock. Stock value always equals the stock accounts (report *Stock value compared
   with the accounts*).
 - `inventory/hooks.py` lets a later module ask for approval of an issue or scrap note without changing inventory.
+- Only `purchasing/services.py` buys, receives against orders, matches invoices and pays. What Eshraka owes always equals
+  the supplier accounts (report *Suppliers compared with the accounts*). Prices, limits and tolerances are in Eshraka Settings.
 - `core/tests/test_translations.py` fails when a new text has no Arabic translation.
 
 ### Finance posting layer

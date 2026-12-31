@@ -36,6 +36,8 @@ class MappingKey(models.TextChoices):
     STOCK_REVALUATION = "stock_revaluation", _("Stock cost corrections")
     SUPPLIES_FACTORY = "supplies_factory", _("Factory supplies used")
     SUPPLIES_ADMIN = "supplies_admin", _("Office and showroom supplies used")
+    PURCHASE_DIFFERENCE = "purchase_price_difference", _("Purchase price differences")
+    WITHHOLDING_TAX = "withholding_tax", _("Withholding tax payable")
 
 
 # Starting mapping to the seeded chart of accounts.
@@ -67,6 +69,8 @@ DEFAULT_MAPPING = {
     MappingKey.STOCK_REVALUATION: "5105",
     MappingKey.SUPPLIES_FACTORY: "5205",
     MappingKey.SUPPLIES_ADMIN: "5305",
+    MappingKey.PURCHASE_DIFFERENCE: "5106",
+    MappingKey.WITHHOLDING_TAX: "2111",
 }
 
 

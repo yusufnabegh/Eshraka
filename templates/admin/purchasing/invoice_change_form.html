@@ -1,0 +1,13 @@
+{% extends "admin/document_change_form.html" %}
+{% load i18n %}
+{% block object-tools %}
+{{ block.super }}
+{% if add_file_url %}
+<form class="doc-photo" method="post" enctype="multipart/form-data" action="{{ add_file_url }}">{% csrf_token %}
+  <label>{% translate "Photo or PDF of the paper invoice" %}
+  <input type="file" name="photos" multiple required accept="image/jpeg,image/png,image/webp,application/pdf"></label>
+  <button type="submit" class="button">{% translate "Add" %}</button>
+  <span class="help">{% translate "Save your changes below before you add a photo." %}</span>
+</form>
+{% endif %}
+{% endblock %}

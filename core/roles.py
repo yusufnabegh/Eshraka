@@ -46,6 +46,15 @@ def stock_docs(*names, delete=True):
     return [f"inventory.{action}_{name}" for name in names for action in actions]
 
 
+# Purchasing. Request, order, receipt, invoice and payment are done by different people.
+VIEW_BUYING = [f"purchasing.view_{name}" for name in (
+    "supplier", "purchaserequest", "purchaseorder", "receipt", "supplierinvoice", "supplierpayment")]
+
+
+def buying_docs(*names):
+    return [f"purchasing.{action}_{name}" for name in names for action in ("view", "add", "change", "delete")]
+
+
 ROLES = {
     "owner": {
         "name": _("Owner / General Manager"),
@@ -55,7 +64,9 @@ ROLES = {
         ]
         + VIEW_STOCK
         + STOCK_VALUE
-        + ["inventory.approve_stockcount", "inventory.approve_large_stockcount", "inventory.post_costcorrection"],
+        + ["inventory.approve_stockcount", "inventory.approve_large_stockcount", "inventory.post_costcorrection"]
+        + VIEW_BUYING
+        + ["purchasing.approve_any_amount", "purchasing.approve_supplierpayment", "purchasing.accept_difference"],
     },
     "accountant": {
         "name": _("Accountant"),
@@ -73,7 +84,11 @@ ROLES = {
         + VIEW_STOCK
         + STOCK_VALUE
         + stock_docs("openingstock", "goodsreceipt", "costcorrection")
-        + ["inventory.post_openingstock", "inventory.post_goodsreceipt", "inventory.post_costcorrection", "inventory.approve_stockcount", "inventory.reverse_stock"],
+        + ["inventory.post_openingstock", "inventory.post_goodsreceipt", "inventory.post_costcorrection", "inventory.approve_stockcount", "inventory.reverse_stock"]
+        + VIEW_BUYING
+        + buying_docs("supplierinvoice", "supplierpayment")
+        + ["purchasing.approve_supplier", "purchasing.approve_up_to_second_limit", "purchasing.post_supplierinvoice",
+           "purchasing.post_supplierpayment", "purchasing.reverse_purchasing"],
     },
     "purchasing": {
         "name": _("Purchasing officer"),
@@ -81,7 +96,11 @@ ROLES = {
         + VIEW_STOCK
         + STOCK_VALUE
         + stock_docs("goodsreceipt", delete=False)
-        + ["inventory.post_goodsreceipt"],
+        + ["inventory.post_goodsreceipt"]
+        + VIEW_BUYING
+        + buying_docs("purchaserequest", "purchaseorder")
+        + ["purchasing.add_supplier", "purchasing.change_supplier", "purchasing.approve_up_to_first_limit",
+           "purchasing.confirm_purchaseorder", "purchasing.accept_difference"],
     },
     "storekeeper": {
         "name": _("Storekeeper"),
@@ -89,14 +108,19 @@ ROLES = {
         + ["core.view_costcenter"]
         + VIEW_STOCK
         + stock_docs(*STOCK_SCREENS)
-        + ["inventory.post_materialissue", "inventory.post_materialreturn", "inventory.post_offcutreturn", "inventory.post_stocktransfer", "inventory.post_stockcount"],
+        + ["inventory.post_materialissue", "inventory.post_materialreturn", "inventory.post_offcutreturn", "inventory.post_stocktransfer", "inventory.post_stockcount"]
+        + buying_docs("purchaserequest", "receipt")
+        + ["purchasing.view_purchaseorder", "purchasing.view_supplier", "purchasing.post_receipt"],
     },
     "factory_manager": {
         "name": _("Factory manager"),
         "perms": VIEW_SETUP + VIEW_MATERIALS + MATERIAL_PRICES
         + VIEW_STOCK
         + STOCK_VALUE
-        + ["inventory.approve_materialissue", "inventory.post_scrapnote", "inventory.reverse_stock"],
+        + ["inventory.approve_materialissue", "inventory.post_scrapnote", "inventory.reverse_stock"]
+        + VIEW_BUYING[:4]
+        + buying_docs("purchaserequest")
+        + ["purchasing.view_supplierinvoice", "purchasing.approve_up_to_second_limit", "purchasing.accept_difference"],
     },
     "workshop_supervisor": {
         "name": _("Workshop supervisor"),
@@ -112,7 +136,9 @@ ROLES = {
         "name": _("Project manager / Designer"),
         "perms": ["core.view_costcenter", "core.view_warehouse", "core.view_itemgroup", "core.view_unitofmeasure"]
         + VIEW_MATERIALS
-        + ["inventory.view_stockbalance", "inventory.view_materialissue", "inventory.view_materialreturn"],
+        + ["inventory.view_stockbalance", "inventory.view_materialissue", "inventory.view_materialreturn"]
+        + buying_docs("purchaserequest")
+        + ["purchasing.view_purchaseorder"],
     },
     "system_admin": {
         "name": _("System administrator"),

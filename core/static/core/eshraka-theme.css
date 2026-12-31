@@ -159,3 +159,5 @@ html[data-theme="dark"] .inline-group h2 { color: #0b0b0b; }
 .report-filters label { display: flex; flex-direction: column; gap: 4px; }
 table.report { width: 100%; } table.report tr.is-bad td { color: #b91c1c; font-weight: 700; }
 table.report tr.is-good td { color: #15803d; }
+
+.doc-photo { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 14px; }

@@ -6,6 +6,8 @@ in accounting.
 """
 
 from django.conf import settings
+from decimal import Decimal
+
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
@@ -32,6 +34,11 @@ class Material(BilingualNamed):
     material_type = models.CharField(_("material type"), max_length=120, blank=True)
     unit = models.ForeignKey(UnitOfMeasure, null=True, blank=True, on_delete=models.PROTECT, related_name="materials",
                              verbose_name=_("unit of measure"))
+    purchase_unit = models.ForeignKey(UnitOfMeasure, null=True, blank=True, on_delete=models.PROTECT, related_name="+",
+                                      verbose_name=_("purchase unit"), help_text=_("Leave empty when it is bought in the same unit."))
+    purchase_factor = models.DecimalField(_("stock units in one purchase unit"), max_digits=12, decimal_places=4, default=1,
+                                          validators=[MinValueValidator(Decimal("0.0001"))],
+                                          help_text=_("For example 100 when a box holds 100 pieces."))
     unit_assumed = models.BooleanField(_("unit is assumed"), default=False,
                                        help_text=_("The old file did not state the unit. Untick once it is confirmed."))
     # Text, because the old file has values such as 3/4".
@@ -56,6 +63,10 @@ class Material(BilingualNamed):
     reviewed = models.BooleanField(_("checked"), default=False)
     original_name = models.CharField(_("name in the old Excel"), max_length=250, blank=True)
     source = models.CharField(_("place in the old Excel"), max_length=100, blank=True)
+
+    @property
+    def buying_unit(self):
+        return self.purchase_unit or self.unit
 
     class Meta(BilingualNamed.Meta):
         verbose_name = _("material")

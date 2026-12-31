@@ -31,6 +31,7 @@ CHART = [
     ("2103", "21", L, False, "المقاولون من الباطن", "Subcontractors payable"),
     ("2104", "21", L, False, "تأمينات محتجزة للمقاولين", "Retention payable"),
     ("2110", "21", L, False, "ضريبة القيمة المضافة - مخرجات", "VAT output"),
+    ("2111", "21", L, False, "ضريبة الخصم والتحصيل تحت حساب الضريبة", "Withholding tax payable"),
     ("2120", "21", L, False, "عربون ودفعات مقدمة من العملاء", "Customer deposits"),
     ("2130", "21", L, False, "مصروفات مستحقة", "Accrued expenses"),
     ("3", None, E, True, "حقوق الملكية", "Equity"),
@@ -49,6 +50,7 @@ CHART = [
     ("5103", "51", X, False, "هالك التصنيع", "Manufacturing scrap"),
     ("5104", "51", X, False, "فروقات الجرد", "Stock count differences"),
     ("5105", "51", X, False, "تسويات تكلفة المخزون", "Stock cost corrections"),
+    ("5106", "51", X, False, "فروق أسعار المشتريات", "Purchase price differences"),
     ("52", "5", X, True, "تكاليف المصنع", "Factory costs"),
     ("5201", "52", X, False, "أجور المصنع", "Factory wages"),
     ("5202", "52", X, False, "مصروفات المصنع غير المباشرة", "Factory overheads"),
@@ -65,7 +67,7 @@ CHART = [
 
 # Accounts that only documents may post to. A manual entry here would make the
 # account disagree with the stock behind it.
-DOCUMENTS_ONLY = {"1140", "1141", "1142", "1143"}
+DOCUMENTS_ONLY = {"1140", "1141", "1142", "1143", "2101", "2102"}
 
 
 @transaction.atomic

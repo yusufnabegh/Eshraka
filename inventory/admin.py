@@ -8,7 +8,7 @@ from django.utils.translation import gettext_lazy as _
 
 from core.documents import Status
 from core.document_admin import DocumentAdmin, HidesCosts, LinesInline, plain, quantity
-from features.registry import ModuleGatedAdmin
+from features.registry import ModuleGatedAdmin, is_enabled
 from materials.models import Material
 
 from . import services, sheets
@@ -229,6 +229,10 @@ class GoodsReceiptAdmin(StoreAdmin):
     list_display = ("number", "date", "party", "paper_number", "warehouse", "status", "value_shown")
     search_fields = ("number", "party", "paper_number", "notes")
     inlines = [PricedLines]
+
+    def has_add_permission(self, request):
+        """Once purchasing is on, goods are received against a purchase order."""
+        return not is_enabled("purchasing") and super().has_add_permission(request)
 
 
 @admin.register(MaterialIssue)
