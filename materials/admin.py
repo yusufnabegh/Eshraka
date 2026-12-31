@@ -115,7 +115,7 @@ class MaterialAdmin(admin.ModelAdmin):
         price = [(_("Price"), {"fields": ("purchase_price", "price_status")})] if self.sees_price(request) else []
         return [
             (None, {"fields": ("code", "name_ar", "name_en", "kind", "group", "material_type", "active")}),
-            (_("Unit and size"), {"fields": ("unit", "unit_assumed", "thickness", "width", "length", "color_code")}),
+            (_("Unit and size"), {"fields": ("unit", "unit_assumed", "purchase_unit", "purchase_factor", "thickness", "width", "length", "color_code")}),
             (_("Stock"), {"fields": ("reorder_level",)}),
             *price,
             (_("Checking"), {"fields": ("reviewed", "possible_duplicates", "review_note", "client_name", "usage")}),

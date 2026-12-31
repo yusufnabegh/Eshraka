@@ -113,7 +113,7 @@ class MaterialsTests(TestCase):
             self.assertNotContains(response, "Secret")
             self.assertNotContains(response, "field-price")
         self.client.post(change, {"kind": "material", "code": "T-1", "name_ar": "خامة مصححة", "group": m.group_id, "active": "on",
-                                  "purchase_price": "1"})
+                                  "purchase_price": "1", "purchase_factor": "1"})
         m.refresh_from_db()
         self.assertEqual((m.name_ar, m.purchase_price), ("خامة مصححة", 4321))
         self.assertEqual(self.client.get(reverse(IMPORT)).status_code, 403)
@@ -148,7 +148,8 @@ class MaterialsTests(TestCase):
         m = Material.objects.get(code="T-4")
         url = reverse("admin:materials_material_change", args=[m.pk])
         self.assertContains(self.client.get(url), "Shop average")
-        data = {"code": m.code, "name_ar": m.name_ar, "kind": m.kind, "group": m.group_id, "active": "on"}
+        data = {"code": m.code, "name_ar": m.name_ar, "kind": m.kind, "group": m.group_id, "active": "on",
+                "purchase_factor": "1"}
         self.client.post(url, {**data, "purchase_price": "9.0000"})
         self.assertTrue(state("T-4")[1])
         self.client.post(url, {**data, "purchase_price": "15"})

@@ -29,7 +29,9 @@ def quantity(number):
 
 
 # Database columns that hold a cost or a price, on any screen.
-COST_COLUMNS = frozenset({"value", "total_value", "difference_value", "unit_cost", "purchase_price"})
+COST_COLUMNS = frozenset({"value", "total_value", "difference_value", "unit_cost", "purchase_price", "unit_price",
+                          "estimated_price", "estimated_total", "net_total", "extra_cost", "vat", "paper_total", "total",
+                          "paid", "withheld", "amount"})
 
 
 class HidesCosts:
@@ -172,6 +174,8 @@ class DocumentAdmin(HidesCosts, ModuleGatedAdmin, admin.ModelAdmin):
         except ValidationError as exc:
             self.message_user(request, f"{obj.number}: {' '.join(exc.messages)}", messages.ERROR)
             return False
+        if getattr(obj, "go_to", None) is not None and not message:
+            return True
         self.message_user(request, message or _("%(doc)s is now: %(status)s.") % {
             "doc": obj.number, "status": obj.get_status_display()},
             messages.WARNING if message else messages.SUCCESS)
@@ -185,6 +189,10 @@ class DocumentAdmin(HidesCosts, ModuleGatedAdmin, admin.ModelAdmin):
         return self.to_document(obj)
 
     def to_document(self, obj):
+        target = getattr(obj, "go_to", None)
+        if target is not None:   # the step made another document: open it
+            return HttpResponseRedirect(
+                reverse(f"admin:{target._meta.app_label}_{target._meta.model_name}_change", args=[target.pk]))
         return HttpResponseRedirect(
             reverse(f"admin:{self.opts.app_label}_{self.opts.model_name}_change", args=[obj.pk]))
 

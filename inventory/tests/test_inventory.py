@@ -495,6 +495,7 @@ class ScreenTests(Base, TestCase):
     def setUp(self):
         self.prepare()
         ModuleSwitch.objects.filter(code="inventory").update(enabled=True)
+        ModuleSwitch.objects.update_or_create(code="purchasing", defaults={"enabled": False})   # goods receipts without orders
 
     def login(self, role):
         self.client.force_login(self.users[role])

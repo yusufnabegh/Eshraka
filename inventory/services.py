@@ -78,6 +78,21 @@ def stock_out(item, warehouse, quantity, **details):
     return value
 
 
+@transaction.atomic
+def adjust_value(item, warehouse, value, quantity, **details):
+    """The cost of `quantity` units turned out higher or lower than booked. What
+    is still in stock takes its share; returns that share. The rest belongs to
+    material that has already left, so the caller posts it as a cost."""
+    balance = _locked_balance(item, warehouse)
+    if not value or balance.quantity <= 0:
+        return ZERO
+    share = money(value * min(balance.quantity / quantity, Decimal(1)))
+    share = max(share, -balance.value)
+    if share:
+        _write(balance, ZERO, share, **details)
+    return share
+
+
 def at_cost_object(cost_center, item):
     """Quantity and value of an item issued to a cost object and not yet accounted for."""
     total = CostObjectMaterial.objects.filter(cost_center=cost_center, item=item).aggregate(

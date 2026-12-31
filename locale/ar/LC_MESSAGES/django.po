@@ -1568,3 +1568,516 @@ msgstr "قواعد الحسابات"
 
 msgid "Manual accounting entries are switched off in Eshraka settings. Entries come from documents only."
 msgstr "القيود اليدوية مغلقة في إعدادات إشراقة. القيود تأتي من المستندات فقط."
+
+msgid "Purchase price differences"
+msgstr "فروق أسعار الشراء"
+
+msgid "Withholding tax payable"
+msgstr "ضريبة الخصم من المنبع المستحقة"
+
+msgid "stock units in one purchase unit"
+msgstr "عدد وحدات المخزن في وحدة الشراء"
+
+msgid "purchase unit"
+msgstr "وحدة الشراء"
+
+msgid "Leave empty when it is bought in the same unit."
+msgstr "اتركها فارغة إذا كان الشراء بنفس وحدة المخزن."
+
+msgid "For example 100 when a box holds 100 pieces."
+msgstr "مثلًا 100 إذا كانت العلبة بها 100 قطعة."
+
+msgid "Owed to suppliers"
+msgstr "مستحق للموردين"
+
+msgid "Supplier documents and accounts do not agree"
+msgstr "مستندات الموردين لا تطابق الحسابات"
+
+msgid "Purchase requests waiting for your approval"
+msgstr "طلبات شراء تنتظر موافقتك"
+
+msgid "Purchase orders waiting for your approval"
+msgstr "أوامر شراء تنتظر موافقتك"
+
+msgid "Supplier invoices that do not match the order"
+msgstr "فواتير موردين لا تطابق أمر الشراء"
+
+msgid "Payments waiting for your approval"
+msgstr "مدفوعات تنتظر موافقتك"
+
+msgid "Suppliers waiting for your approval"
+msgstr "موردون ينتظرون موافقتك"
+
+msgid "Approved requests to order"
+msgstr "طلبات معتمدة تنتظر أمر الشراء"
+
+msgid "Accepted invoices to post"
+msgstr "فواتير مقبولة تنتظر الترحيل"
+
+msgid "Late deliveries"
+msgstr "توريدات متأخرة"
+
+msgid "Supplier invoices due within 7 days"
+msgstr "فواتير موردين تستحق خلال 7 أيام"
+
+msgid "No item needs reordering, or it has already been requested."
+msgstr "لا يوجد صنف يحتاج إعادة طلب، أو تم طلبه بالفعل."
+
+msgid "%(n)d items added."
+msgstr "تمت إضافة %(n)d صنف."
+
+msgid "%(doc)s is not fully covered by approved requests, so it needs approval first."
+msgstr "%(doc)s غير مغطى بالكامل بطلبات معتمدة، لذلك يحتاج موافقة أولًا."
+
+msgid "%(n)d due invoices added."
+msgstr "تمت إضافة %(n)d فاتورة مستحقة."
+
+msgid "Choose the job order, project or cost centre, or tick that it is for the store."
+msgstr "اختر أمر التشغيل أو المشروع أو مركز التكلفة، أو حدد أنه للمخزن."
+
+msgid "Choose either the store or a job order, project or cost centre, not both."
+msgstr "اختر المخزن أو أمر تشغيل أو مشروع أو مركز تكلفة، وليس الاثنين معًا."
+
+msgid "No price is known for: %(codes)s"
+msgstr "لا يوجد سعر معروف للأصناف: %(codes)s"
+
+msgid "Everything on this request has been ordered."
+msgstr "تم إصدار أوامر شراء لكل ما في هذا الطلب."
+
+msgid "Choose the supplier and the warehouse."
+msgstr "اختر المورد والمخزن."
+
+msgid "Goods were received on this order. Close it instead."
+msgstr "تم استلام بضاعة على هذا الأمر. أغلقه بدلًا من إلغائه."
+
+msgid "Write the supplier's delivery note number."
+msgstr "اكتب رقم إذن تسليم المورد."
+
+msgid "Write the counted quantity on every line (0 if it did not arrive)."
+msgstr "اكتب الكمية المعدودة في كل سطر (0 إذا لم يصل الصنف)."
+
+msgid "Nothing was received on this document."
+msgstr "لم يتم استلام أي شيء في هذا المستند."
+
+msgid "Write the supplier's invoice number."
+msgstr "اكتب رقم فاتورة المورد."
+
+msgid "Write the total on the paper invoice."
+msgstr "اكتب الإجمالي المدون في الفاتورة الورقية."
+
+msgid "The VAT is higher than the standard rate allows."
+msgstr "ضريبة القيمة المضافة أعلى مما تسمح به النسبة الأساسية."
+
+msgid "%(doc)s does not match the order. The purchasing officer must explain it: %(why)s"
+msgstr "%(doc)s لا تطابق أمر الشراء. يجب أن يوضح مسؤول المشتريات السبب: %(why)s"
+
+msgid "This invoice has been paid. Reverse the payment first."
+msgstr "تم سداد هذه الفاتورة. اعكس الدفعة أولًا."
+
+msgid "Write the transfer or cheque number."
+msgstr "اكتب رقم التحويل أو الشيك."
+
+msgid "The withholding tax must be less than the payment."
+msgstr "يجب أن تكون ضريبة الخصم من المنبع أقل من قيمة الدفعة."
+
+msgid "%(doc)s needs the owner's approval."
+msgstr "%(doc)s يحتاج موافقة المالك."
+
+msgid "%(s)s is not an approved supplier."
+msgstr "%(s)s ليس موردًا معتمدًا."
+
+msgid "Covered by approved requests."
+msgstr "مغطى بطلبات معتمدة."
+
+msgid "%(doc)s is not open for receiving."
+msgstr "%(doc)s غير متاح للاستلام."
+
+msgid "Everything received on this order has been invoiced. Record the receipt first."
+msgstr "كل ما تم استلامه على هذا الأمر له فاتورة. سجّل الاستلام أولًا."
+
+msgid "Invoice %(n)s from this supplier was already entered as %(doc)s."
+msgstr "الفاتورة %(n)s من هذا المورد مسجلة بالفعل برقم %(doc)s."
+
+msgid "The lines, transport and VAT add up to %(sum)s, but the paper invoice says %(paper)s."
+msgstr "مجموع البنود والنقل والضريبة %(sum)s، لكن الفاتورة الورقية مكتوب بها %(paper)s."
+
+msgid "Transport, customs and loading of %(x)s are not on the order."
+msgstr "النقل والجمارك والتحميل بقيمة %(x)s غير موجودة في أمر الشراء."
+
+msgid "This amount is approved by the purchasing officer, the factory manager, the accountant or the owner."
+msgstr "هذا المبلغ يعتمده مسؤول المشتريات أو مدير المصنع أو المحاسب أو المالك."
+
+msgid "This amount is approved by the factory manager, the accountant or the owner."
+msgstr "هذا المبلغ يعتمده مدير المصنع أو المحاسب أو المالك."
+
+msgid "This amount is approved by the owner."
+msgstr "هذا المبلغ يعتمده المالك."
+
+msgid "%(item)s is on the order twice."
+msgstr "%(item)s مكرر في أمر الشراء."
+
+msgid "%(item)s: enter the price."
+msgstr "%(item)s: أدخل السعر."
+
+msgid "%(item)s: the price %(new)s is more than %(p)s%% above the last price %(old)s. Write the reason."
+msgstr "%(item)s: السعر %(new)s أعلى من آخر سعر %(old)s بأكثر من %(p)s%%. اكتب السبب."
+
+msgid "%(item)s: %(now)s received in total is more than the %(ordered)s ordered plus %(p)s%%."
+msgstr "%(item)s: إجمالي المستلم %(now)s أكثر من المطلوب %(ordered)s مضافًا إليه %(p)s%%."
+
+msgid "%(item)s was already invoiced. Reverse the invoice first."
+msgstr "%(item)s له فاتورة مسجلة. اعكس الفاتورة أولًا."
+
+msgid "%(item)s: the invoice has %(q)s but only %(left)s were received and not yet invoiced."
+msgstr "%(item)s: الفاتورة بها %(q)s لكن المستلم بدون فاتورة %(left)s فقط."
+
+msgid "%(item)s: invoice price %(new)s, order price %(old)s."
+msgstr "%(item)s: سعر الفاتورة %(new)s وسعر أمر الشراء %(old)s."
+
+msgid "%(doc)s belongs to another supplier."
+msgstr "%(doc)s تخص موردًا آخر."
+
+msgid "%(doc)s has only %(open)s left to pay."
+msgstr "%(doc)s المتبقي للسداد منها %(open)s فقط."
+
+msgid "Above %(limit)s to this supplier within 7 days."
+msgstr "أكثر من %(limit)s لهذا المورد خلال 7 أيام."
+
+msgid "An invoice can have up to %(n)d files."
+msgstr "يمكن إرفاق %(n)d ملفات كحد أقصى بالفاتورة."
+
+msgid "%(name)s is not a photo (JPG, PNG, WEBP) or PDF."
+msgstr "%(name)s ليس صورة (JPG أو PNG أو WEBP) أو ملف PDF."
+
+msgid "%(name)s is larger than 8 MB."
+msgstr "%(name)s أكبر من 8 ميجابايت."
+
+msgid "Add items below reorder level"
+msgstr "إضافة الأصناف تحت حد إعادة الطلب"
+
+msgid "Approve"
+msgstr "اعتماد"
+
+msgid "Make a purchase order"
+msgstr "إنشاء أمر شراء"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Confirm the order"
+msgstr "تأكيد أمر الشراء"
+
+msgid "Receive goods"
+msgstr "استلام بضاعة"
+
+msgid "Enter the supplier's invoice"
+msgstr "إدخال فاتورة المورد"
+
+msgid "Close: the rest will not come"
+msgstr "إغلاق: الباقي لن يصل"
+
+msgid "Check and post"
+msgstr "مراجعة وترحيل"
+
+msgid "Accept the difference"
+msgstr "قبول الفرق"
+
+msgid "Pay"
+msgstr "سداد"
+
+msgid "Add the invoices that are due"
+msgstr "إضافة الفواتير المستحقة"
+
+msgid "Approve the selected suppliers"
+msgstr "اعتماد الموردين المحددين"
+
+msgid "estimated price"
+msgstr "السعر التقديري"
+
+msgid "ordered"
+msgstr "المطلوب"
+
+msgid "total before VAT"
+msgstr "الإجمالي قبل الضريبة"
+
+msgid "purchase request"
+msgstr "طلب شراء"
+
+msgid "received"
+msgstr "المستلم"
+
+msgid "invoiced"
+msgstr "المفوتر"
+
+msgid "price on the order"
+msgstr "السعر في أمر الشراء"
+
+msgid "supplier's invoice number"
+msgstr "رقم فاتورة المورد"
+
+msgid "due date"
+msgstr "تاريخ الاستحقاق"
+
+msgid "estimated value"
+msgstr "القيمة التقديرية"
+
+msgid "total with VAT"
+msgstr "الإجمالي شامل الضريبة"
+
+msgid "photo"
+msgstr "صورة"
+
+msgid "left to pay"
+msgstr "المتبقي للسداد"
+
+msgid "invoice photos"
+msgstr "صور الفاتورة"
+
+msgid "paid out of the bank or cash"
+msgstr "المدفوع من البنك أو الخزينة"
+
+msgid "%(s)s is approved."
+msgstr "تم اعتماد %(s)s."
+
+msgid "%(s)s was last changed by you, so another person must approve it."
+msgstr "آخر من عدّل %(s)s هو أنت، لذلك يجب أن يعتمده شخص آخر."
+
+msgid "Purchasing"
+msgstr "المشتريات"
+
+msgid "Goods still to arrive"
+msgstr "بضاعة لم تصل بعد"
+
+msgid "Price history by item"
+msgstr "تاريخ أسعار الأصناف"
+
+msgid "What we owe suppliers, by age"
+msgstr "المستحق للموردين حسب العمر"
+
+msgid "Payment plan"
+msgstr "خطة السداد"
+
+msgid "Supplier statement"
+msgstr "كشف حساب مورد"
+
+msgid "Supplier performance"
+msgstr "أداء الموردين"
+
+msgid "Suppliers compared with the accounts"
+msgstr "مطابقة الموردين مع الحسابات"
+
+msgid "Choose a supplier."
+msgstr "اختر موردًا."
+
+msgid "purchase order"
+msgstr "أمر شراء"
+
+msgid "still to come"
+msgstr "لم يصل بعد"
+
+msgid "deliver by"
+msgstr "موعد التوريد"
+
+msgid "days late"
+msgstr "أيام التأخير"
+
+msgid "price per unit, before VAT"
+msgstr "سعر الوحدة قبل الضريبة"
+
+msgid "change since last time"
+msgstr "التغير عن آخر مرة"
+
+msgid "not due yet"
+msgstr "لم يستحق بعد"
+
+msgid "1 to 30 days late"
+msgstr "متأخر 1 إلى 30 يومًا"
+
+msgid "31 to 60 days late"
+msgstr "متأخر 31 إلى 60 يومًا"
+
+msgid "61 to 90 days late"
+msgstr "متأخر 61 إلى 90 يومًا"
+
+msgid "over 90 days late"
+msgstr "متأخر أكثر من 90 يومًا"
+
+msgid "total"
+msgstr "الإجمالي"
+
+msgid "supplier invoice"
+msgstr "فاتورة مورد"
+
+msgid "Due up to"
+msgstr "مستحق حتى"
+
+msgid "paid"
+msgstr "المدفوع"
+
+msgid "balance"
+msgstr "الرصيد"
+
+msgid "receipts"
+msgstr "مرات الاستلام"
+
+msgid "on time"
+msgstr "في الموعد"
+
+msgid "documents"
+msgstr "المستندات"
+
+msgid "phone"
+msgstr "الهاتف"
+
+msgid "address"
+msgstr "العنوان"
+
+msgid "bank account"
+msgstr "الحساب البنكي"
+
+msgid "days to pay"
+msgstr "مهلة السداد بالأيام"
+
+msgid "approved"
+msgstr "معتمد"
+
+msgid "1. Suppliers"
+msgstr "١. الموردون"
+
+msgid "for the store"
+msgstr "للمخزن"
+
+msgid "needed by"
+msgstr "مطلوب قبل"
+
+msgid "2. Purchase requests"
+msgstr "٢. طلبات الشراء"
+
+msgid "VAT %"
+msgstr "نسبة الضريبة %"
+
+msgid "3. Purchase orders"
+msgstr "٣. أوامر الشراء"
+
+msgid "reason for a higher price"
+msgstr "سبب ارتفاع السعر"
+
+msgid "supplier's delivery note number"
+msgstr "رقم إذن تسليم المورد"
+
+msgid "receipt against an order"
+msgstr "استلام على أمر شراء"
+
+msgid "4. Receipts against orders"
+msgstr "٤. الاستلام على أوامر الشراء"
+
+msgid "transport, customs and loading, before VAT"
+msgstr "النقل والجمارك والتحميل قبل الضريبة"
+
+msgid "VAT on the invoice"
+msgstr "ضريبة القيمة المضافة في الفاتورة"
+
+msgid "total written on the paper invoice"
+msgstr "الإجمالي المدون في الفاتورة الورقية"
+
+msgid "5. Supplier invoices"
+msgstr "٥. فواتير الموردين"
+
+msgid "invoice photo"
+msgstr "صورة فاتورة"
+
+msgid "paid from"
+msgstr "الدفع من"
+
+msgid "transfer or cheque number"
+msgstr "رقم التحويل أو الشيك"
+
+msgid "withholding tax kept back"
+msgstr "ضريبة الخصم من المنبع المحتجزة"
+
+msgid "total settled"
+msgstr "إجمالي المسدد"
+
+msgid "supplier payment"
+msgstr "دفعة لمورد"
+
+msgid "6. Supplier payments"
+msgstr "٦. مدفوعات الموردين"
+
+msgid "amount"
+msgstr "المبلغ"
+
+msgid "invoice paid"
+msgstr "فاتورة مسددة"
+
+msgid "invoices paid"
+msgstr "الفواتير المسددة"
+
+msgid "Leave empty for the next number."
+msgstr "اتركه فارغًا ليأخذ الرقم التالي."
+
+msgid "last changed by"
+msgstr "آخر تعديل بواسطة"
+
+msgid "Tick to refill the store. Otherwise choose who needs the items."
+msgstr "حدد هذا لتزويد المخزن، وإلا اختر الجهة التي تحتاج الأصناف."
+
+msgid "deliver to warehouse"
+msgstr "التوريد إلى مخزن"
+
+msgid "0 when the supplier is not registered for VAT."
+msgstr "0 إذا كان المورد غير مسجل في ضريبة القيمة المضافة."
+
+msgid "Spread over the items by value, so the stock carries its full cost."
+msgstr "توزع على الأصناف حسب القيمة ليحمل المخزون تكلفته الكاملة."
+
+msgid "Cash"
+msgstr "نقدي"
+
+msgid "Tax kept from the supplier and paid to the tax authority. 0 if none."
+msgstr "ضريبة تُخصم من المورد وتُورد لمصلحة الضرائب. 0 إذا لم توجد."
+
+msgid "Can approve suppliers"
+msgstr "يمكنه اعتماد الموردين"
+
+msgid "Can approve purchases up to the first limit"
+msgstr "يمكنه اعتماد المشتريات حتى الحد الأول"
+
+msgid "Can approve purchases up to the second limit"
+msgstr "يمكنه اعتماد المشتريات حتى الحد الثاني"
+
+msgid "Can approve purchases of any amount"
+msgstr "يمكنه اعتماد المشتريات بأي مبلغ"
+
+msgid "Can reverse purchasing documents"
+msgstr "يمكنه عكس مستندات المشتريات"
+
+msgid "Can confirm purchase orders"
+msgstr "يمكنه تأكيد أوامر الشراء"
+
+msgid "Can post receipts against orders"
+msgstr "يمكنه ترحيل الاستلام على أوامر الشراء"
+
+msgid "Can post supplier invoices"
+msgstr "يمكنه ترحيل فواتير الموردين"
+
+msgid "Can explain and accept invoice differences"
+msgstr "يمكنه توضيح وقبول فروق الفواتير"
+
+msgid "Can post supplier payments"
+msgstr "يمكنه ترحيل مدفوعات الموردين"
+
+msgid "Can approve large supplier payments"
+msgstr "يمكنه اعتماد المدفوعات الكبيرة للموردين"
+
+msgid "The due date is before the invoice date."
+msgstr "تاريخ الاستحقاق قبل تاريخ الفاتورة."
+
+msgid "Photo or PDF of the paper invoice"
+msgstr "صورة أو ملف PDF للفاتورة الورقية"
+
+msgid "Add"
+msgstr "إضافة"
+
+msgid "Save your changes below before you add a photo."
+msgstr "احفظ التعديلات بالأسفل قبل إضافة الصورة."

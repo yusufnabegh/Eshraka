@@ -28,5 +28,22 @@ def landed_cost(e, acc):
 @rule("purchase.payment", required=("amount",), description="Paying a supplier from the bank")
 def payment(e, acc):
     amount = e.amount("amount")
+    withheld = e.amount("withheld", required=False)
     source = "cash" if e.options.get("method") == "cash" else "bank"
-    return [dr(acc("payables"), amount, e), cr(acc(source), amount, e)]
+    return [dr(acc("payables"), amount, e), cr(acc(source), amount - withheld, e),
+            cr(acc("withholding_tax"), withheld, e)]
+
+
+@rule("purchase.invoice_matched", required=("net",),
+      description="Invoice matched to order and receipt: clears 'received not invoiced'; price differences and transport "
+                  "go to the stock they belong to, or to cost when it has been used")
+def invoice_matched(e, acc):
+    def of(name):
+        return e.amount(name, required=False)
+
+    total = of("net") + of("vat") + of("stock_up") - of("stock_down") + of("cost_up") - of("cost_down")
+    stock = acc(e.options.get("stock", "inventory_raw"))
+    difference = acc("purchase_price_difference")
+    return [dr(acc("grni"), of("net"), e), dr(acc("vat_input"), of("vat"), e), dr(stock, of("stock_up"), e),
+            cr(stock, of("stock_down"), e), dr(difference, of("cost_up"), e), cr(difference, of("cost_down"), e),
+            cr(acc("payables"), total, e)]
