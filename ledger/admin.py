@@ -20,6 +20,10 @@ class FiscalPeriodAdmin(admin.ModelAdmin):
     readonly_fields = ("locked", "locked_by", "locked_at")
     actions = ["lock_selected"]
 
+    def get_readonly_fields(self, request, obj=None):
+        # Another year or month on a locked row would open the locked month again.
+        return self.readonly_fields + (("year", "month") if obj else ())
+
     @admin.action(description=_("Lock the selected months"), permissions=["lock"])
     def lock_selected(self, request, queryset):
         for period in queryset:

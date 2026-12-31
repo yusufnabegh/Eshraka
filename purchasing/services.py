@@ -12,7 +12,7 @@ from core.documents import Status
 from core.models import CompanySettings, Warehouse
 from core.workflow import WorkflowError, move
 from inventory import services as stock
-from inventory.models import STOCK_ACCOUNT, ZERO, StockBalance
+from inventory.models import STOCK_ACCOUNT, ZERO, StockBalance, StockMove
 from inventory.services import check_date, fmt, money
 from posting.events import BusinessEvent
 from posting.service import publish, reverse_event
@@ -459,8 +459,9 @@ def post_or_explain(doc, user, reason):
 
 
 def difference_value(doc):
-    order_value = sum((money(l.quantity * l.order_line.unit_price) for l in doc.lines.select_related("order_line")), ZERO)
-    return abs(doc.total - doc.vat - order_value)
+    """Added up without netting, so a dearer item cannot hide behind a cheaper one."""
+    return doc.extra_cost + sum((abs(money(l.quantity * l.unit_price) - money(l.quantity * l.order_line.unit_price))
+                                 for l in doc.lines.select_related("order_line")), ZERO)
 
 
 def accept_difference(doc, user, reason):
@@ -527,7 +528,25 @@ def reverse_invoice(doc, user, reason):
         record(deposit, "used")
     doc.paid = doc.deposit_used = ZERO
     record(doc, "paid", "deposit_used")
-    stock.reverse_document(doc, user, reason)
+    _reverse_invoice_value(doc, user, reason)
+    move(doc, Status.REVERSED, note=reason)
+
+
+def _reverse_invoice_value(doc, user, reason):
+    """Take the price difference and transport out of the stock again. Material used
+    since then has carried its share away, so that part goes to price differences."""
+    day, number = stock._reversal_date(doc.date), f"{doc.number}/R"
+    quantities = {l.order_line.item_id: l.quantity * l.order_line.factor for l in doc.lines.select_related("order_line")}
+    up = down = ZERO
+    for m in StockMove.objects.filter(document=doc.number).select_related("item", "warehouse").order_by("item_id"):
+        carried_by = min(quantities[m.item_id], m.balance_quantity)
+        gone = -m.value - stock.adjust_value(m.item, m.warehouse, -m.value, carried_by, date=day, kind="REV", document=number)
+        up, down = up + max(-gone, ZERO), down + max(gone, ZERO)
+    reverse_event(doc.number, user=user, date=day, memo=f"{number}: {reason}")
+    if up or down:
+        publish(BusinessEvent("purchase.invoice_matched", day, number, {
+            "net": ZERO, "stock_up": up, "cost_down": up, "stock_down": down, "cost_up": down}, reference=doc.supplier_number,
+            memo=f"{number}: {reason}", options={"stock": STOCK_ACCOUNT[doc.order.warehouse.kind]}), user)
 
 
 # Deposits -------------------------------------------------------------------
