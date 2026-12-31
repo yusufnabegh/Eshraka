@@ -1,0 +1,5 @@
+{% extends "admin/change_form.html" %}
+{% load i18n admin_urls %}
+{% block breadcrumbs %}{% if not is_popup %}<div class="breadcrumbs">{% include "admin/crumbs.html" %} &rsaquo; <a href="{% url opts|admin_urlname:'changelist' %}">{% firstof launchpad.current.title opts.verbose_name_plural|capfirst %}</a>
+&rsaquo; {% if add %}{% translate "New" %}{% else %}{{ original|truncatewords:"18" }}{% endif %}</div>{% endif %}{% endblock %}
+{% block submit_buttons_bottom %}<div class="action-bar">{{ block.super }}{% block action_steps %}{% endblock %}</div>{% endblock %}

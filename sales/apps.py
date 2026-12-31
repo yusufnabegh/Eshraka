@@ -11,6 +11,7 @@ class SalesConfig(AppConfig):
         from core import audit
         from features.registry import register
 
+        from . import tiles  # noqa: F401  (registers itself)
         from .models import Customer
 
         register("sales", "المبيعات", "Sales")

@@ -1,9 +1,10 @@
 {% extends "admin/base_site.html" %}
 {% load i18n %}
+{% block coltype %}launchpad{% endblock %}
 {% block content %}
 {% for group, reports in groups %}
-<div class="module"><h2>{{ group }}</h2><ul class="report-list">
-{% for report in reports %}<li><a href="{% url 'report' report.key %}">{{ report.title }}</a></li>{% endfor %}
-</ul></div>
-{% empty %}<p>{% translate "There are no reports for your role yet." %}</p>{% endfor %}
+<section class="tile-section"><h2>{{ group }}</h2><div class="tiles">
+{% for report in reports %}{% url 'report' report.key as url %}<div class="tile"><a class="tile-main" href="{{ url }}"><span class="tile-title">{{ report.title }}</span><span class="tile-foot"><svg class="icon" aria-hidden="true"><use href="#lp-report"/></svg></span></a></div>{% endfor %}
+</div></section>
+{% empty %}<p class="all-done">{% translate "There are no reports for your role yet." %}</p>{% endfor %}
 {% endblock %}

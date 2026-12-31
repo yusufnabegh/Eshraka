@@ -10,6 +10,7 @@ class MaterialsConfig(AppConfig):
     def ready(self):
         from core import audit
 
+        from . import tiles  # noqa: F401  (registers itself)
         from .models import Material
 
         audit.track(Material)

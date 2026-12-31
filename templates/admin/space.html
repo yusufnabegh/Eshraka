@@ -1,0 +1,10 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block coltype %}launchpad{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block content %}
+{% if space.pages|length > 1 %}<nav class="pages" aria-label="{{ space.title }}">{% for p in space.pages %}<a href="{{ p.url }}"{% if p.key == page.key %} class="is-open" aria-current="page"{% endif %}>{{ p.title }}</a>{% endfor %}</nav>{% endif %}
+{% include "admin/tiles_waiting.html" with quiet=True %}
+<section class="tile-section"><h2>{{ page.title }}</h2>
+<div class="tiles">{% for t in tiles %}{% include "admin/tile.html" %}{% endfor %}</div></section>
+{% endblock %}

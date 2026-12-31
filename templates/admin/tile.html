@@ -1,0 +1,8 @@
+{% load i18n %}<div class="tile">
+  <a class="tile-main" href="{{ t.url }}">
+    <span class="tile-title">{{ t.title }}</span>
+    {% if t.subtitle %}<span class="tile-sub">{{ t.subtitle }}</span>{% endif %}
+    <span class="tile-foot"><svg class="icon" aria-hidden="true"><use href="#lp-{{ t.icon }}"/></svg>{% if t.number is not None %}<span class="tile-count">{% if t.unit %}{{ t.unit }}: {% endif %}<b>{{ t.number }}</b></span>{% endif %}</span>
+  </a>
+  {% if t.add_url %}<a class="tile-new" href="{{ t.add_url }}" aria-label="{% translate 'New' %}: {{ t.title }}"><svg class="icon" aria-hidden="true"><use href="#lp-plus"/></svg>{% translate "New" %}</a>{% endif %}
+</div>

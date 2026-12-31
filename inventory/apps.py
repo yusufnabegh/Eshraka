@@ -12,7 +12,7 @@ class InventoryConfig(AppConfig):
         from core.models import CostCenter, Warehouse
         from features.registry import register
 
-        from . import home, reports, steps  # noqa: F401  (each registers itself)
+        from . import home, reports, steps, tiles  # noqa: F401  (each registers itself)
         from materials.models import Material
 
         from .models import STOCK_SCREENS, StockCount

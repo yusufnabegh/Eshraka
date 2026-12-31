@@ -1,14 +1,16 @@
 {% extends "admin/index.html" %}
 {% load i18n %}
+{% block coltype %}launchpad{% endblock %}
+{% block content_title %}<h1>{% firstof user.get_short_name user.get_username as name %}{% blocktranslate %}Welcome, {{ name }}{% endblocktranslate %}</h1>{% endblock %}
 {% block content %}
-<div class="eshraka-home">
-  <div class="home-cards">
-    {% for card in home_cards %}<a class="home-card" href="{{ card.url }}"><span>{{ card.label }}</span><strong><bdi dir="ltr">{{ card.text }}</bdi></strong></a>{% endfor %}
-    <a class="home-card" href="{% url 'reports' %}"><span>{% translate "Reports" %}</span><strong>{% translate "Open the reports" %}</strong></a>
-  </div>
-  <div class="module"><h2>{% translate "Needs action" %}</h2>
-  {% if home_alerts %}<ul class="home-alerts">{% for a in home_alerts %}<li class="{% if a.urgent %}is-urgent{% endif %}"><a href="{{ a.url }}"><b>{{ a.count }}</b> {{ a.label }}</a></li>{% endfor %}</ul>
-  {% else %}<p>{% translate "Nothing is waiting for you." %}</p>{% endif %}</div>
-</div>
-{{ block.super }}
+{% include "admin/tiles_waiting.html" %}
+{% with mine=launchpad.my_work %}{% if mine %}<section class="tile-section"><h2>{% translate "My work" %}</h2>
+<div class="tiles">{% for t in mine %}{% include "admin/tile.html" %}{% endfor %}</div></section>{% endif %}{% endwith %}
+{% if launchpad.spaces %}<section class="tile-section"><h2>{% translate "Areas" %}</h2><div class="tiles">
+{% for s in launchpad.spaces %}<div class="tile is-space"><a class="tile-main" href="{{ s.url }}"><svg class="icon" aria-hidden="true"><use href="#lp-{{ s.icon }}"/></svg><span class="tile-title">{{ s.title }}</span></a></div>{% endfor %}
+</div></section>{% else %}<p class="all-done">{% translate "There are no screens for your role yet." %}</p>{% endif %}
+{% with recent=launchpad.recent %}{% if recent %}<section class="tile-section"><h2>{% translate "Recently used" %}</h2><ul class="recent">
+{% for r in recent %}<li><a href="{{ r.url }}"><svg class="icon" aria-hidden="true"><use href="#lp-{{ r.icon }}"/></svg><span><bdi>{{ r.title }}</bdi><small>{{ r.subtitle }}</small></span><time>{{ r.at|date:"SHORT_DATE_FORMAT" }}</time></a></li>{% endfor %}
+</ul></section>{% endif %}{% endwith %}
 {% endblock %}
+{% block sidebar %}{% endblock %}
