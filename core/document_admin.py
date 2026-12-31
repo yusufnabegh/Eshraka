@@ -31,7 +31,7 @@ def quantity(number):
 # Database columns that hold a cost or a price, on any screen.
 COST_COLUMNS = frozenset({"value", "total_value", "difference_value", "unit_cost", "purchase_price", "unit_price",
                           "estimated_price", "estimated_total", "net_total", "extra_cost", "vat", "paper_total", "total",
-                          "paid", "withheld", "amount"})
+                          "paid", "withheld", "amount", "deposit_percent", "deposit_used", "used", "returned"})
 
 
 class HidesCosts:

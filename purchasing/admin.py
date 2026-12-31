@@ -13,7 +13,7 @@ from features.registry import ModuleGatedAdmin
 
 from .files import FilesField, add_files
 from .models import (InvoiceFile, InvoiceLine, OrderLine, PaymentLine, PurchaseOrder, PurchaseRequest, Receipt, ReceiptLine,
-                     RequestLine, Supplier, SupplierInvoice, SupplierPayment)
+                     RequestLine, Supplier, SupplierDeposit, SupplierInvoice, SupplierPayment)
 
 
 @admin.register(Supplier)
@@ -204,10 +204,10 @@ class PurchaseRequestAdmin(DocumentAdmin):
 
 @admin.register(PurchaseOrder)
 class PurchaseOrderAdmin(DocumentAdmin):
-    form_fields = ("date", "supplier", "warehouse", "deliver_by", "vat_rate", "notes")
-    result_fields = ("net", "with_vat")
-    cost_fields = ("net", "with_vat")
-    readonly_fields = ("net", "with_vat")
+    form_fields = ("date", "supplier", "warehouse", "deliver_by", "vat_rate", "deposit_percent", "notes")
+    result_fields = ("net", "with_vat", "deposits")
+    cost_fields = ("deposit_percent", "net", "with_vat", "deposits")
+    readonly_fields = ("net", "with_vat", "deposits")
     autocomplete_fields = ("supplier",)
     list_display = ("number", "date", "supplier", "deliver_by", "status", "net", "created_by")
     list_select_related = ("supplier", "created_by")
@@ -233,7 +233,11 @@ class PurchaseOrderAdmin(DocumentAdmin):
 
     @admin.display(description=_("total with VAT"))
     def with_vat(self, obj):
-        return plain(obj.net_total * (100 + obj.vat_rate) / 100)
+        return plain(obj.with_vat)
+
+    @admin.display(description=_("deposits paid"))
+    def deposits(self, obj):
+        return plain(sum(d.amount - d.returned for d in obj.deposits.filter(status=Status.POSTED)))
 
 
 class FromOrderAdmin(DocumentAdmin):
@@ -267,7 +271,7 @@ class ReceiptAdmin(FromOrderAdmin):
 class SupplierInvoiceAdmin(FromOrderAdmin):
     form_fields = ("order", "supplier", "supplier_number", "date", "due_date", "extra_cost", "vat", "paper_total", "photos",
                    "notes")
-    result_fields = ("total", "paid", "left")
+    result_fields = ("total", "deposit_used", "paid", "left")
     readonly_fields = ("order", "supplier", "photos", "left")
     list_display = ("number", "date", "supplier", "supplier_number", "due_date", "total", "paid", "status", "has_photo")
     list_filter = ("status", "due_date")
@@ -368,3 +372,18 @@ class SupplierPaymentAdmin(DocumentAdmin):
     @admin.display(description=_("paid out of the bank or cash"))
     def leaves(self, obj):
         return plain(obj.total - obj.withheld)
+
+
+@admin.register(SupplierDeposit)
+class SupplierDepositAdmin(FromOrderAdmin):
+    form_fields = ("order", "supplier_name", "date", "method", "reference", "amount", "notes")
+    result_fields = ("used", "returned", "left")
+    readonly_fields = ("order", "supplier_name", "left")
+    list_display = ("number", "date", "order", "supplier_name", "amount", "left", "status", "created_by")
+    list_filter = ("status", "method", "date")
+    list_select_related = ("order__supplier", "created_by")
+    search_fields = ("number", "order__number", "order__supplier__name_ar", "reference")
+
+    @admin.display(description=_("not used yet"))
+    def left(self, obj):
+        return plain(obj.open_amount)

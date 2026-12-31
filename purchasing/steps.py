@@ -5,9 +5,10 @@ from django.utils.translation import gettext_lazy as _
 from core import workflow
 from core.documents import Status
 from core.workflow import Step
+from inventory.models import GoodsReceipt
 
 from . import services
-from .models import PurchaseOrder, PurchaseRequest, Receipt, SupplierInvoice, SupplierPayment
+from .models import PurchaseOrder, PurchaseRequest, Receipt, SupplierDeposit, SupplierInvoice, SupplierPayment
 
 DRAFT, SUBMITTED, APPROVED, POSTED = (Status.DRAFT,), (Status.SUBMITTED,), (Status.APPROVED,), (Status.POSTED,)
 P = "purchasing."
@@ -37,6 +38,8 @@ workflow.register(
     Step("approve", _("Approve"), SUBMITTED, APPROVER, services.approve_order, other_person=True),
     Step("send-back", _("Send back"), SUBMITTED, APPROVER, services.send_order_back, needs_reason=True, danger=True),
     Step("receive", _("Receive goods"), APPROVED, P + "add_receipt", services.receive_order),
+    Step("deposit", _("Pay the deposit"), APPROVED, P + "add_supplierdeposit", services.deposit_for_order,
+         visible=lambda doc: services.deposit_room(doc) > 0),
     Step("invoice", _("Enter the supplier's invoice"), (Status.APPROVED, Status.CLOSED), P + "add_supplierinvoice",
          services.invoice_order,
          visible=lambda doc: any(line.received_quantity > line.invoiced_quantity for line in doc.lines.all())),
@@ -67,3 +70,22 @@ workflow.register(
     Step("approve", _("Approve and post"), SUBMITTED, P + "approve_supplierpayment", services.approve_payment, other_person=True),
     Step("send-back", _("Send back"), SUBMITTED, P + "approve_supplierpayment", workflow.send_back, needs_reason=True, danger=True),
     reverse(services.reverse_payment))
+
+workflow.register(
+    SupplierDeposit,
+    Step("post", _("Post"), DRAFT, P + "post_supplierdeposit", services.post_or_approve_deposit),
+    Step("approve", _("Approve and post"), SUBMITTED, P + "approve_supplierpayment", services.approve_deposit, other_person=True),
+    Step("send-back", _("Send back"), SUBMITTED, P + "approve_supplierpayment", workflow.send_back, needs_reason=True, danger=True),
+    Step("return", _("The supplier returned the money"), POSTED, P + "post_supplierdeposit", services.return_deposit,
+         needs_reason=True, visible=lambda doc: doc.open_amount > 0),
+    Step("undo-return", _("Undo the return"), POSTED, P + "reverse_purchasing", services.undo_return, needs_reason=True,
+         danger=True, visible=lambda doc: doc.returned > 0),
+    Step("reverse", _("Reverse"), POSTED, P + "reverse_purchasing", services.reverse_deposit, needs_reason=True, danger=True))
+
+# Receipts typed on the store screen before purchasing was switched on.
+workflow.extend(
+    GoodsReceipt,
+    Step("purchase-order", _("Make a purchase order"), (Status.DRAFT, Status.POSTED), P + "add_purchaseorder",
+         services.order_from_store_receipt, module="purchasing",
+         visible=lambda doc: not PurchaseOrder.objects.filter(store_receipt=doc, status=Status.CLOSED).exists()),
+    Step("reverse", _("Reverse"), POSTED, "inventory.reverse_stock", services.reverse_store_receipt, needs_reason=True, danger=True))

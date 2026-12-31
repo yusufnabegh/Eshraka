@@ -2081,3 +2081,84 @@ msgstr "إضافة"
 
 msgid "Save your changes below before you add a photo."
 msgstr "احفظ التعديلات بالأسفل قبل إضافة الصورة."
+
+msgid "Advances to suppliers"
+msgstr "دفعات مقدمة للموردين"
+
+msgid "Deposits waiting for your approval"
+msgstr "دفعات مقدمة تنتظر موافقتك"
+
+msgid "Deposits the supplier must return"
+msgstr "دفعات مقدمة يجب أن يردها المورد"
+
+msgid "A deposit was paid on this order. Record its return by the supplier first."
+msgstr "تم سداد دفعة مقدمة على هذا الأمر. سجّل رد المورد لها أولًا."
+
+msgid "An invoice already used this deposit. Reverse the invoice first."
+msgstr "توجد فاتورة خصمت هذه الدفعة المقدمة. اعكس الفاتورة أولًا."
+
+msgid "The supplier already returned this deposit. Undo the return first."
+msgstr "المورد رد هذه الدفعة بالفعل. ألغِ تسجيل الرد أولًا."
+
+msgid "Items, quantities and warehouse must stay as received on %(doc)s."
+msgstr "يجب أن تبقى الأصناف والكميات والمخزن كما تم استلامها في %(doc)s."
+
+msgid "The agreed deposit has already been paid."
+msgstr "تم سداد الدفعة المقدمة المتفق عليها بالفعل."
+
+msgid "%(doc)s is no longer waiting for goods, so no deposit can be paid on it."
+msgstr "%(doc)s لم يعد ينتظر بضاعة، لذلك لا يمكن سداد دفعة مقدمة عليه."
+
+msgid "The deposit agreed on %(doc)s allows only %(room)s more."
+msgstr "الدفعة المقدمة المتفق عليها في %(doc)s تسمح بمبلغ %(room)s فقط."
+
+msgid "Moved to purchase order %(doc)s."
+msgstr "تم نقله إلى أمر الشراء %(doc)s."
+
+msgid "Pay the deposit"
+msgstr "سداد الدفعة المقدمة"
+
+msgid "The supplier returned the money"
+msgstr "المورد رد المبلغ"
+
+msgid "Undo the return"
+msgstr "إلغاء تسجيل الرد"
+
+msgid "deposits paid"
+msgstr "الدفعات المقدمة المسددة"
+
+msgid "not used yet"
+msgstr "لم يُخصم بعد"
+
+msgid "Deposits held by suppliers"
+msgstr "دفعات مقدمة لدى الموردين"
+
+msgid "Red: the order is finished, so ask the supplier to return the money."
+msgstr "الأحمر: انتهى أمر الشراء، لذلك اطلب من المورد رد المبلغ."
+
+msgid "supplier deposit"
+msgstr "دفعة مقدمة لمورد"
+
+msgid "taken off invoices"
+msgstr "المخصوم من الفواتير"
+
+msgid "deposit agreed %"
+msgstr "نسبة الدفعة المقدمة المتفق عليها %"
+
+msgid "deposit taken off"
+msgstr "الدفعة المقدمة المخصومة"
+
+msgid "returned by the supplier"
+msgstr "رده المورد"
+
+msgid "7. Supplier deposits"
+msgstr "٧. الدفعات المقدمة للموردين"
+
+msgid "Part of the total with VAT paid before the goods arrive. 0 if none."
+msgstr "جزء من الإجمالي شامل الضريبة يُسدد قبل وصول البضاعة. 0 إذا لم توجد."
+
+msgid "goods receipt without an order"
+msgstr "إذن استلام بدون أمر شراء"
+
+msgid "Can post supplier deposits"
+msgstr "يمكنه ترحيل الدفعات المقدمة للموردين"

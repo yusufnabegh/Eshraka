@@ -67,7 +67,7 @@ CHART = [
 
 # Accounts that only documents may post to. A manual entry here would make the
 # account disagree with the stock behind it.
-DOCUMENTS_ONLY = {"1140", "1141", "1142", "1143", "2101", "2102"}
+DOCUMENTS_ONLY = {"1130", "1140", "1141", "1142", "1143", "2101", "2102"}
 
 
 @transaction.atomic

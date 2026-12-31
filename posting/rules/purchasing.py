@@ -46,4 +46,16 @@ def invoice_matched(e, acc):
     difference = acc("purchase_price_difference")
     return [dr(acc("grni"), of("net"), e), dr(acc("vat_input"), of("vat"), e), dr(stock, of("stock_up"), e),
             cr(stock, of("stock_down"), e), dr(difference, of("cost_up"), e), cr(difference, of("cost_down"), e),
-            cr(acc("payables"), total, e)]
+            cr(acc("payables"), total - of("deposit"), e), cr(acc("supplier_advances"), of("deposit"), e)]
+
+
+@rule("purchase.deposit", required=("amount",), description="Deposit paid to a supplier before the goods arrive")
+def deposit(e, acc):
+    source = "cash" if e.options.get("method") == "cash" else "bank"
+    return [dr(acc("supplier_advances"), e.amount("amount"), e), cr(acc(source), e.amount("amount"), e)]
+
+
+@rule("purchase.deposit_returned", required=("amount",), description="The supplier gave back a deposit that was not used")
+def deposit_returned(e, acc):
+    source = "cash" if e.options.get("method") == "cash" else "bank"
+    return [dr(acc(source), e.amount("amount"), e), cr(acc("supplier_advances"), e.amount("amount"), e)]

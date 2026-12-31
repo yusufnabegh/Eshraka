@@ -9,7 +9,7 @@ from django.utils.translation import gettext_lazy as _
 from core.documents import Status
 from core.reports import DAY, MONEY, PERCENT, QTY, Col, Report, choose, from_date, register, text, to_date
 
-from .models import PurchaseOrder, Receipt, ReceiptLine, Supplier, SupplierInvoice
+from .models import PurchaseOrder, Receipt, ReceiptLine, Supplier, SupplierDeposit, SupplierInvoice
 from .services import compare_with_ledger
 
 GROUP = _("Purchasing")
@@ -94,11 +94,26 @@ def statement_rows(request, f):
         return []
     movements = [(i.date, 0, i.number, i.supplier_number, i.total, ZERO) for i in supplier.invoices.filter(status=Status.POSTED)]
     movements += [(p.date, 1, p.number, p.reference, ZERO, p.total) for p in supplier.payments.filter(status=Status.POSTED)]
+    # Credits an invoice took from a deposit are not repeated: the deposit itself is on the statement.
+    for d in SupplierDeposit.objects.filter(order__supplier=supplier, status=Status.POSTED):
+        movements.append((d.date, 1, d.number, d.reference, ZERO, d.amount - d.returned))
     rows, balance = [], ZERO
     for day, _order, number, reference, invoiced, paid in sorted(movements):
         balance += invoiced - paid
         rows.append((day, number, reference, invoiced, paid, balance))
     return rows
+
+
+def deposit_rows(request, f):
+    """Money suppliers still hold. Red when its order is finished, so it must come back."""
+    qs = SupplierDeposit.objects.filter(status=Status.POSTED, amount__gt=F("used") + F("returned")).select_related("order__supplier")
+    return [(d.number, d.order.number, d.order.supplier, d.date, d.amount, d.used, d.open_amount,
+             {"url": link(d), "level": "bad" if stranded(d.order) else ""}) for d in qs.order_by("date", "id")]
+
+
+def stranded(order):
+    """No goods and no invoice will come any more on this order."""
+    return order.status != Status.APPROVED and not any(l.received_quantity > l.invoiced_quantity for l in order.lines.all())
 
 
 def performance_rows(request, f):
@@ -144,6 +159,10 @@ register(
            [Col(_("supplier invoice")), Col(_("supplier")), Col(_("supplier's invoice number")), Col(_("due date"), DAY),
             Col(_("total"), MONEY), Col(_("left to pay"), MONEY, total=True)], due_rows,
            {"end": to_date(_("Due up to"), in_a_month)}),
+    Report("open-deposits", _("Deposits held by suppliers"), GROUP, MONEYS, "purchasing",
+           [Col(_("supplier deposit")), Col(_("purchase order")), Col(_("supplier")), Col(_("date"), DAY),
+            Col(_("amount"), MONEY), Col(_("taken off invoices"), MONEY), Col(_("not used yet"), MONEY, total=True)],
+           deposit_rows, help=_("Red: the order is finished, so ask the supplier to return the money.")),
     Report("supplier-statement", _("Supplier statement"), GROUP, MONEYS, "purchasing",
            [Col(_("date"), DAY), Col(_("document")), Col(_("reference")), Col(_("invoiced"), MONEY, total=True),
             Col(_("paid"), MONEY, total=True), Col(_("balance"), MONEY)], statement_rows,
