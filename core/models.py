@@ -7,6 +7,8 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from . import guards
+
 MONEY = {"max_digits": 18, "decimal_places": 2}
 
 
@@ -95,6 +97,10 @@ class BilingualNamed(models.Model):
     class Meta:
         abstract = True
         ordering = ["code"]
+
+    def clean(self):
+        super().clean()
+        guards.check(self)
 
     def __str__(self):
         from django.utils.translation import get_language

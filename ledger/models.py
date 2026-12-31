@@ -54,6 +54,11 @@ class Account(models.Model):
         return self.type in (self.Type.ASSET, self.Type.EXPENSE)
 
     def clean(self):
+        before = Account.objects.filter(pk=self.pk).first() if self.pk else None
+        if before and before.lines.exists():
+            for name in ("type", "is_group"):
+                if getattr(before, name) != getattr(self, name):
+                    raise ValidationError({name: _("This account already has entries, so this cannot change. Add a new account instead.")})
         if self.parent_id:
             if not self.parent.is_group:
                 raise ValidationError({"parent": _("The parent must be a group account.")})
